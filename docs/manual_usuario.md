@@ -39,12 +39,4 @@ Todo lo que anotes en el Cuaderno de Tiro se procesa de forma 100 % privada en t
   * **Semáforo con Silbatos Oficiales:** Temporizador de 120 s, 240 s o 20 s con luces reglamentarias y pitidos de juez (2 pitidos llamada a línea, 1 inicio de tiro, 3 fin de tanda y 4 parada de emergencia).
 * **Pestaña 4 · Mi Historial:** Recarga en el formulario cualquier entrenamiento guardado anteriormente o exporta todo tu historial a CSV.
 
----
 
-## 4. Panel Privado del Monitor (`/admin`)
-
-Reservado para el entrenador mediante correo y contraseña de Supabase Auth:
-* **Inicio (`/admin`):** Resumen de categorías, artículos publicados, consultas nuevas sin leer y consultas respondidas.
-* **Categorías (`/admin/categorias`) y Artículos (`/admin/articulos`):** Alta, edición y eliminación mediante ventanas modales seguras que evitan cierres accidentales. Al guardar cualquier cambio, la web pública se actualiza al instante.
-* **Buzón de Consultas (`/admin/mensajes`):** Lectura detallada de cada mensaje con botones para responder en un clic por **WhatsApp** o **Correo electrónico**, marcando automáticamente la consulta como leída y respondida.
-* **WhatsApp y Ajustes (`/admin/configuracion`):** Modificación en directo del teléfono oficial, el texto del globo emergente, el mensaje inicial de WhatsApp y el correo de avisos, con previsualización interactiva antes de guardar.
