@@ -67,9 +67,15 @@ export function ManualModalButton({
         <button
           type="button"
           onClick={openModal}
-          className="hover:text-gold-accent transition-colors inline-flex items-center gap-1 cursor-pointer"
+          className={
+            isMonitor
+              ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-gold-accent hover:bg-gold-accent/90 text-white font-semibold text-xs shadow-sm transition-colors cursor-pointer'
+              : 'hover:text-gold-accent transition-colors inline-flex items-center gap-1 cursor-pointer'
+          }
         >
-          <span className="material-symbols-outlined text-xs">help</span>
+          <span className={`material-symbols-outlined ${isMonitor ? 'text-sm' : 'text-xs'}`}>
+            {isMonitor ? 'menu_book' : 'help'}
+          </span>
           <span>{labelText}</span>
         </button>
       )}
