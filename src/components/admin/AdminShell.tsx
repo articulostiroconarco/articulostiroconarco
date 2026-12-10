@@ -92,7 +92,7 @@ export function AdminShell({ userEmail, children }: Props) {
       <footer className="bg-white border-t border-light-outline-variant/40 py-4 px-4 text-center text-xs text-light-outline shrink-0 flex flex-wrap items-center justify-center gap-3">
         <span>Panel Técnico de Damià Juan Ramis — Sincronizado en tiempo real con Supabase</span>
         <span>•</span>
-        <ManualModalButton variant="footer" />
+        <ManualModalButton variant="footer" manualType="monitor" />
       </footer>
     </div>
   );

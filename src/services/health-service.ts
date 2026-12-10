@@ -23,11 +23,15 @@ export function getSystemHealthStatus() {
   };
 }
 
-export async function getManualMarkdownContent(): Promise<string> {
+export type ManualType = 'usuario' | 'monitor';
+
+export async function getManualMarkdownContent(type: ManualType = 'usuario'): Promise<string> {
+  const filename = type === 'monitor' ? 'manual_monitor.md' : 'manual_usuario.md';
+  const fallbackTitle = type === 'monitor' ? 'Manual del Monitor' : 'Manual de Usuario';
   try {
-    const manualPath = path.join(process.cwd(), 'docs', 'manual_usuario.md');
+    const manualPath = path.join(process.cwd(), 'docs', filename);
     return await fs.readFile(manualPath, 'utf8');
   } catch {
-    return '# Manual de Usuario\n\nManual de usuario no disponible.';
+    return `# ${fallbackTitle}\n\n${fallbackTitle} no disponible.`;
   }
 }

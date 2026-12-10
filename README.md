@@ -36,7 +36,7 @@ Portal web técnico, archivo editorial especializado y suite interactiva de camp
 
 ```text
 DamiaVercel/
-├── docs/                          # Documentación técnica sincronizada (prd.md, erd.md, manual_usuario.md)
+├── docs/                          # Documentación técnica sincronizada (prd.md, erd.md, manual_usuario.md, manual_monitor.md)
 ├── public/assets/img/             # Imágenes base optimizadas por next/image (hero.jpg, instructor.jpg)
 ├── supabase/migrations/           # Migración SQL de índices y políticas RLS seguras
 ├── src/

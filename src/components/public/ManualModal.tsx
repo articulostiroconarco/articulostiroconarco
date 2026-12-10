@@ -2,10 +2,22 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-export function ManualModalButton({ variant = 'header' }: { variant?: 'header' | 'footer' }) {
+export function ManualModalButton({
+  variant = 'header',
+  manualType = 'usuario',
+}: {
+  variant?: 'header' | 'footer';
+  manualType?: 'usuario' | 'monitor';
+}) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [markdown, setMarkdown] = useState<string>('');
   const [loading, setLoading] = useState(false);
+
+  const isMonitor = manualType === 'monitor';
+  const labelText = isMonitor ? 'Manual del Monitor' : 'Manual de Usuario';
+  const modalTitle = isMonitor
+    ? 'Manual del Monitor · Panel de Gestión'
+    : 'Manual de Usuario · Guía del Portal';
 
   useEffect(() => {
     const dlg = dialogRef.current;
@@ -21,11 +33,12 @@ export function ManualModalButton({ variant = 'header' }: { variant?: 'header' |
     if (!markdown) {
       setLoading(true);
       try {
-        const res = await fetch('/api/manual');
+        const endpoint = isMonitor ? '/api/manual?tipo=monitor' : '/api/manual';
+        const res = await fetch(endpoint);
         const json = await res.json();
-        setMarkdown(json?.data?.markdown || 'Manual de usuario no disponible.');
+        setMarkdown(json?.data?.markdown || `${labelText} no disponible.`);
       } catch {
-        setMarkdown('Error al cargar el manual de usuario.');
+        setMarkdown(`Error al cargar el ${labelText.toLowerCase()}.`);
       } finally {
         setLoading(false);
       }
@@ -57,7 +70,7 @@ export function ManualModalButton({ variant = 'header' }: { variant?: 'header' |
           className="hover:text-gold-accent transition-colors inline-flex items-center gap-1 cursor-pointer"
         >
           <span className="material-symbols-outlined text-xs">help</span>
-          <span>Manual de Usuario</span>
+          <span>{labelText}</span>
         </button>
       )}
 
@@ -69,13 +82,13 @@ export function ManualModalButton({ variant = 'header' }: { variant?: 'header' |
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-gold-accent">menu_book</span>
             <h2 className="font-headline text-headline-sm uppercase tracking-tight">
-              Manual de Usuario · Guía del Portal
+              {modalTitle}
             </h2>
           </div>
           <button
             type="button"
             onClick={closeModal}
-            aria-label="Cerrar manual de usuario"
+            aria-label={`Cerrar ${labelText.toLowerCase()}`}
             className="inline-flex items-center justify-center w-9 h-9 rounded-sm hover:bg-white/10 text-white transition-colors cursor-pointer"
           >
             <span className="material-symbols-outlined">close</span>
@@ -85,7 +98,7 @@ export function ManualModalButton({ variant = 'header' }: { variant?: 'header' |
         <div className="px-6 sm:px-8 py-6 max-h-[68vh] overflow-y-auto bg-white text-light-on-surface">
           {loading ? (
             <p className="font-mono text-xs text-light-outline py-8 text-center">
-              Cargando manual de usuario...
+              Cargando {labelText.toLowerCase()}...
             </p>
           ) : (
             <div className="prose max-w-none font-body text-body-sm leading-relaxed whitespace-pre-wrap text-light-on-surface">
