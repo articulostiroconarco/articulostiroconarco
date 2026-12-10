@@ -1,6 +1,6 @@
 # Manual de Usuario — Artículos de Tiro con Arco
 
-Guía rápida de navegación del archivo técnico editorial, la suite interactiva de entrenamiento en campo y el panel de gestión del monitor.
+Guía rápida de navegación del archivo técnico editorial y la suite interactiva de entrenamiento en campo.
 
 ---
 
