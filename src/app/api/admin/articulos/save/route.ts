@@ -33,9 +33,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'El título del artículo es obligatorio.' }, { status: 422 });
   }
 
-  if (!Number.isInteger(num_tema) || num_tema < 1) {
+  if (!Number.isInteger(num_tema) || num_tema < 0) {
     return NextResponse.json(
-      { success: false, error: 'El Nº de Tema es obligatorio y debe ser un número entero mayor o igual que 1.' },
+      { success: false, error: 'El Nº de Tema es obligatorio y debe ser un número entero mayor o igual que 0.' },
       { status: 422 }
     );
   }

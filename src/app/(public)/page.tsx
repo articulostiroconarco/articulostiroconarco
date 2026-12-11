@@ -115,10 +115,7 @@ export default async function HomePage() {
                 {introParagraphs.map((paragraph, index) => (
                   <p
                     key={index}
-                    className={`font-body text-pretty ${index === 0
-                      ? 'text-body-lg text-light-on-surface'
-                      : 'text-body-md text-light-on-surface-variant'
-                      }`}
+                    className="font-body text-body-lg text-light-on-surface text-pretty"
                   >
                     {paragraph}
                   </p>

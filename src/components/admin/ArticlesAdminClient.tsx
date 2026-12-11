@@ -130,8 +130,8 @@ export function ArticlesAdminClient({
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsedNumTema = Number(numTema.trim());
-    if (!numTema.trim() || !Number.isInteger(parsedNumTema) || parsedNumTema < 1) {
-      showToast('El Nº de Tema es obligatorio y debe ser un número entero mayor o igual que 1.', 'error');
+    if (!numTema.trim() || !Number.isInteger(parsedNumTema) || parsedNumTema < 0) {
+      showToast('El Nº de Tema es obligatorio y debe ser un número entero mayor o igual que 0.', 'error');
       return;
     }
     const duplicate = articles.find((a) => a.id !== editId && Number(a.num_tema) === parsedNumTema);
@@ -526,7 +526,7 @@ export function ArticlesAdminClient({
               <input
                 type="number"
                 required
-                min={1}
+                min={0}
                 step={1}
                 value={numTema}
                 onChange={(e) => setNumTema(e.target.value)}
@@ -549,9 +549,9 @@ export function ArticlesAdminClient({
               </label>
               <input
                 type="number"
-                min={1}
+                min={0}
                 value={orden}
-                onChange={(e) => setOrden(Number(e.target.value) || 1)}
+                onChange={(e) => setOrden(Number(e.target.value) || 0)}
                 className="w-full px-3 py-2 text-sm rounded border border-light-outline-variant/80 focus:border-light-primary"
               />
             </div>
