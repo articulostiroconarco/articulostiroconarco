@@ -4,18 +4,25 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { showToast } from '@/components/ui/ToastProvider';
-import type { WhatsAppConfig } from '@/types/domain';
+import type { HomeIntroConfig, WhatsAppConfig } from '@/types/domain';
 
 export function ConfigAdminClient({
   whatsapp,
   notifEmail,
+  homeIntro,
   csrfToken,
 }: {
   whatsapp: WhatsAppConfig;
   notifEmail: string;
+  homeIntro: HomeIntroConfig;
   csrfToken: string;
 }) {
   const router = useRouter();
+  const [introEnabled, setIntroEnabled] = useState(homeIntro.enabled);
+  const [introTitle, setIntroTitle] = useState(homeIntro.title);
+  const [introText, setIntroText] = useState(homeIntro.text);
+  const [savingIntro, setSavingIntro] = useState(false);
+
   const [phone, setPhone] = useState(whatsapp.rawPhone);
   const [tooltip, setTooltip] = useState(whatsapp.tooltip);
   const [message, setMessage] = useState(whatsapp.message);
@@ -29,6 +36,42 @@ export function ConfigAdminClient({
   const previewUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message || '')}`;
   const previewTooltip =
     tooltip.replace(/\s*¡?Escríbeme!?\s*$/iu, '').trim() || '¿Dudas sobre clases en Mallorca?';
+
+  const introParagraphs = introText
+    .split(/\r?\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const handleSaveIntro = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingIntro(true);
+    try {
+      const res = await fetch('/api/admin/configuracion/save', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
+        },
+        body: JSON.stringify({
+          section: 'home_intro',
+          home_intro_activo: introEnabled,
+          home_intro_titulo: introTitle,
+          home_intro_texto: introText,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        showToast(json.data?.message || 'Texto de introducción guardado.', 'success');
+        router.refresh();
+      } else {
+        showToast(json.error || 'Error al guardar el texto de introducción.', 'error');
+      }
+    } catch {
+      showToast('Error de conexión al guardar.', 'error');
+    } finally {
+      setSavingIntro(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,10 +116,10 @@ export function ConfigAdminClient({
             <span className="text-light-on-surface">Configuración</span>
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-light-primary uppercase mt-1">
-            Ajustes de WhatsApp y Notificaciones
+            Configuración Web y Ajustes
           </h1>
           <p className="text-sm text-light-outline mt-1">
-            Personaliza en tiempo real el botón flotante de WhatsApp y el correo de avisos para nuevas consultas.
+            Gestiona el texto de introducción de la página principal, el botón flotante de WhatsApp y el correo de avisos.
           </p>
         </div>
         <a
@@ -90,7 +133,119 @@ export function ConfigAdminClient({
         </a>
       </div>
 
+      {/* Bloque 1: Texto de introducción en portada */}
       <div className="bg-white rounded-lg border border-light-outline-variant/50 shadow-sm p-6 sm:p-8 space-y-6">
+        <div className="border-b border-light-outline-variant/40 pb-4">
+          <h2 className="font-display text-lg font-bold text-light-primary uppercase tracking-tight">
+            Texto de Introducción en Portada
+          </h2>
+          <p className="text-xs text-light-outline mt-1">
+            Este bloque aparece en la página principal justo antes del índice de categorías (portfolio). Si lo desactivas o dejas el texto vacío, no se mostrará.
+          </p>
+        </div>
+
+        <form onSubmit={handleSaveIntro} className="space-y-5">
+          <label className="flex items-center gap-3 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={introEnabled}
+              onChange={(e) => setIntroEnabled(e.target.checked)}
+              className="rounded border-light-outline-variant text-light-primary focus:ring-light-primary h-4 w-4"
+            />
+            <span className="text-sm font-medium text-light-on-surface">
+              Mostrar texto de introducción antes del portfolio
+            </span>
+          </label>
+
+          <div className="space-y-2">
+            <label
+              htmlFor="homeIntroTitle"
+              className="block text-xs font-mono font-bold uppercase tracking-wider text-light-primary"
+            >
+              Título de la introducción (opcional)
+            </label>
+            <input
+              id="homeIntroTitle"
+              type="text"
+              maxLength={180}
+              value={introTitle}
+              onChange={(e) => setIntroTitle(e.target.value)}
+              placeholder="Ej. Bienvenida al archivo técnico de tiro con arco"
+              className="block w-full rounded-md border-light-outline-variant text-sm focus:border-light-primary focus:ring-light-primary py-2.5 px-3"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label
+              htmlFor="homeIntroText"
+              className="block text-xs font-mono font-bold uppercase tracking-wider text-light-primary"
+            >
+              Texto de introducción
+            </label>
+            <textarea
+              id="homeIntroText"
+              rows={5}
+              maxLength={4000}
+              value={introText}
+              onChange={(e) => setIntroText(e.target.value)}
+              placeholder="Escribe aquí el texto introductorio que verán los visitantes antes del directorio de artículos..."
+              className="block w-full rounded-md border-light-outline-variant text-sm focus:border-light-primary focus:ring-light-primary py-2.5 px-3"
+            />
+            <p className="text-xs text-light-outline">
+              Los saltos de línea se muestran como párrafos separados. Máximo 4000 caracteres ({introText.length}/4000).
+            </p>
+          </div>
+
+          <div className="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant/40 space-y-2">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase text-light-outline">
+              <span className="material-symbols-outlined text-sm">visibility</span>
+              <span>Vista previa en portada:</span>
+            </div>
+            {introEnabled && introParagraphs.length > 0 ? (
+              <div className="pt-1 space-y-2">
+                {introTitle.trim() !== '' && (
+                  <p className="font-headline text-lg font-semibold text-light-on-surface">
+                    {introTitle.trim()}
+                  </p>
+                )}
+                {introParagraphs.map((paragraph, index) => (
+                  <p key={index} className="font-body text-sm text-light-on-surface-variant leading-relaxed">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs italic text-light-outline">
+                {!introEnabled
+                  ? 'El bloque está oculto actualmente (casilla desmarcada).'
+                  : 'Escribe un texto arriba para ver cómo quedará en la página principal.'}
+              </p>
+            )}
+          </div>
+
+          <div className="pt-2 flex items-center justify-end">
+            <button
+              type="submit"
+              disabled={savingIntro}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-light-primary hover:bg-light-primary-container disabled:opacity-60 text-white text-sm font-semibold transition-colors shadow-sm cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-base">save</span>
+              <span>{savingIntro ? 'Guardando...' : 'Guardar Introducción'}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Bloque 2: WhatsApp y Notificaciones */}
+      <div className="bg-white rounded-lg border border-light-outline-variant/50 shadow-sm p-6 sm:p-8 space-y-6">
+        <div className="border-b border-light-outline-variant/40 pb-4">
+          <h2 className="font-display text-lg font-bold text-light-primary uppercase tracking-tight">
+            Ajustes de WhatsApp y Notificaciones
+          </h2>
+          <p className="text-xs text-light-outline mt-1">
+            Configura el botón flotante de contacto rápido y el correo receptor de consultas.
+          </p>
+        </div>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <label className="block text-xs font-mono font-bold uppercase tracking-wider text-light-primary">

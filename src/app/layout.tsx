@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     template: '%s · Artículos de Tiro con Arco',
   },
   description:
-    'Compendio editorial técnico sobre biomecánica, puesta a punto de material, psicología competitiva, tiro tradicional y cuaderno interactivo de campo por Damiá Juan Ramis.',
+    'compendio de conocimientos sobre el Tiro con Arco biomecánica, puesta a punto de material, psicología competitiva, tiro tradicional y cuaderno interactivo de campo por Damiá Juan Ramis.',
   openGraph: {
     type: 'website',
     locale: 'es_ES',

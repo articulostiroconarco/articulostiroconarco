@@ -8,7 +8,20 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AdminCategoriesPage() {
-  const categories = await getAllCategoriesFromDb();
-  return <CategoriesAdminClient categories={categories} csrfToken={generateCsrfToken()} />;
+export default async function AdminCategoriesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ nueva?: string }>;
+}) {
+  const [categories, params] = await Promise.all([
+    getAllCategoriesFromDb(),
+    searchParams,
+  ]);
+  return (
+    <CategoriesAdminClient
+      categories={categories}
+      csrfToken={generateCsrfToken()}
+      initialOpenNew={params.nueva === '1'}
+    />
+  );
 }

@@ -4,16 +4,24 @@ import { ContactFormClient } from '@/components/public/ContactFormClient';
 import { HomeCatalogClient } from '@/components/public/HomeCatalogClient';
 import { generateCsrfToken } from '@/lib/security/csrf';
 import { getCachedCatalog, getFeaturedArticle } from '@/repositories/article-repository';
+import { getHomeIntroConfig } from '@/services/config-service';
 
 export default async function HomePage() {
-  const [{ categories }, featured] = await Promise.all([
+  const [{ categories, uniqueArticles }, featured, homeIntro] = await Promise.all([
     getCachedCatalog(),
     getFeaturedArticle(),
+    getHomeIntroConfig(),
   ]);
 
   const categoryList = Object.values(categories);
   const csrfToken = generateCsrfToken();
   const currentYear = new Date().getFullYear();
+  const introParagraphs = homeIntro.enabled
+    ? homeIntro.text
+      .split(/\r?\n+/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+    : [];
 
   return (
     <main id="top" className="flex-1">
@@ -45,7 +53,7 @@ export default async function HomePage() {
               </h1>
 
               <p className="font-body text-body-lg text-light-inverse-on-surface max-w-prose text-pretty">
-                Un compendio editorial estructurado sobre biomecánica, puesta a punto de material,
+                Un compendio de conocimientos sobre el Tiro con Arco, biomecánica, puesta a punto de material,
                 psicología competitiva y tiro tradicional, escrito desde la práctica diaria en la línea de
                 tiro.
               </p>
@@ -82,8 +90,47 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Texto de introducción editable desde /admin/configuracion */}
+      {introParagraphs.length > 0 && (
+        <section
+          id="introduccion"
+          className="py-12 md:py-16 border-t border-light-outline-variant bg-light-surface-container-low"
+        >
+          <div className="max-w-[1200px] mx-auto px-6 md:px-12">
+            <div className="w-full flex flex-col gap-5">
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-gold-accent" />
+                <span className="font-mono text-mono-sm uppercase tracking-widest text-light-secondary font-bold">
+                  Introducción
+                </span>
+              </div>
+
+              {homeIntro.title !== '' && (
+                <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance">
+                  {homeIntro.title}
+                </h2>
+              )}
+
+              <div className="w-full flex flex-col gap-4">
+                {introParagraphs.map((paragraph, index) => (
+                  <p
+                    key={index}
+                    className={`font-body text-pretty ${index === 0
+                      ? 'text-body-lg text-light-on-surface'
+                      : 'text-body-md text-light-on-surface-variant'
+                      }`}
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Índice de Categorías y Artículos */}
-      <HomeCatalogClient categories={categoryList} />
+      <HomeCatalogClient categories={categoryList} articles={uniqueArticles} />
 
       {/* Sección Sobre el Monitor */}
       <section id="monitor" className="py-16 md:py-24 border-t border-light-outline-variant bg-light-surface-container-low">

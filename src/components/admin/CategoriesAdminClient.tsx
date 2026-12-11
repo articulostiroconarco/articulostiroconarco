@@ -8,45 +8,14 @@ import { StrictModal } from '@/components/admin/StrictModal';
 import { showToast } from '@/components/ui/ToastProvider';
 import type { RawCategory } from '@/types/domain';
 
-const ICON_MAP: Record<string, string> = {
-  'fa-bullseye': 'target',
-  'fa-crosshairs': 'target',
-  'fa-history': 'history_edu',
-  'fa-tools': 'tune',
-  'fa-sliders-h': 'tune',
-  'fa-dumbbell': 'fitness_center',
-  'fa-trophy': 'emoji_events',
-  'fa-medal': 'emoji_events',
-  'fa-book': 'library_books',
-  'fa-folder': 'folder_open',
-};
-
-const PRESET_ICONS = [
-  'target',
-  'history_edu',
-  'tune',
-  'fitness_center',
-  'emoji_events',
-  'library_books',
-  'psychology',
-  'forest',
-];
-
-function resolveMaterialIcon(raw: string): string {
-  const trimmed = (raw || 'category').trim();
-  if (ICON_MAP[trimmed]) return ICON_MAP[trimmed];
-  if (trimmed.startsWith('fa-') || trimmed.startsWith('fas ') || trimmed.startsWith('fa ')) {
-    return 'category';
-  }
-  return trimmed || 'category';
-}
-
 export function CategoriesAdminClient({
   categories,
   csrfToken,
+  initialOpenNew = false,
 }: {
   categories: RawCategory[];
   csrfToken: string;
+  initialOpenNew?: boolean;
 }) {
   const router = useRouter();
   const [sortCol, setSortCol] = useState<'orden' | 'titulo' | 'slug'>('orden');
@@ -55,14 +24,13 @@ export function CategoriesAdminClient({
   const pageSize = 10;
 
   // Estado del modal crear/editar
-  const [modalOpen, setModalOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(initialOpenNew);
   const [saving, setSaving] = useState(false);
   const [editId, setEditId] = useState('');
   const [titulo, setTitulo] = useState('');
   const [slug, setSlug] = useState('');
-  const [icono, setIcono] = useState('target');
   const [subtitulo, setSubtitulo] = useState('');
-  const [orden, setOrden] = useState(1);
+  const [orden, setOrden] = useState(categories.length + 1);
   const [descripcion, setDescripcion] = useState('');
 
   // Estado del modal eliminar
@@ -98,7 +66,6 @@ export function CategoriesAdminClient({
     setEditId('');
     setTitulo('');
     setSlug('');
-    setIcono('target');
     setSubtitulo('');
     setOrden(categories.length + 1);
     setDescripcion('');
@@ -109,7 +76,6 @@ export function CategoriesAdminClient({
     setEditId(cat.id);
     setTitulo(cat.titulo || '');
     setSlug(cat.slug || '');
-    setIcono(resolveMaterialIcon(cat.icono));
     setSubtitulo(cat.subtitulo || '');
     setOrden(Number(cat.orden || 1));
     setDescripcion(cat.descripcion || '');
@@ -145,7 +111,6 @@ export function CategoriesAdminClient({
           slug,
           subtitulo,
           descripcion,
-          icono,
           orden,
         }),
       });
@@ -239,7 +204,6 @@ export function CategoriesAdminClient({
                 >
                   Orden
                 </th>
-                <th className="py-3 px-4 w-16 text-center">Icono</th>
                 <th
                   onClick={() => toggleSort('titulo')}
                   aria-sort={
@@ -263,7 +227,7 @@ export function CategoriesAdminClient({
             <tbody className="divide-y divide-light-outline-variant/40 text-sm">
               {paginated.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-light-outline text-sm">
+                  <td colSpan={5} className="py-8 text-center text-light-outline text-sm">
                     No hay categorías creadas. Pulsa &ldquo;Nueva Categoría&rdquo; para añadir una.
                   </td>
                 </tr>
@@ -275,13 +239,6 @@ export function CategoriesAdminClient({
                   >
                     <td className="py-3 px-4 text-center font-mono text-xs text-light-outline">
                       #{cat.orden}
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      <div className="w-9 h-9 mx-auto rounded-lg bg-light-surface-container flex items-center justify-center text-light-primary">
-                        <span className="material-symbols-outlined text-lg">
-                          {resolveMaterialIcon(cat.icono)}
-                        </span>
-                      </div>
                     </td>
                     <td className="py-3 px-4">
                       <div className="font-semibold text-light-on-surface">{cat.titulo}</div>
@@ -349,55 +306,18 @@ export function CategoriesAdminClient({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-light-on-surface mb-1">
-                Slug URL <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={slug}
-                onChange={(e) => setSlug(e.target.value)}
-                placeholder="biomecanica-y-postura"
-                className="w-full px-3 py-2 text-sm font-mono rounded border border-light-outline-variant/80 focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-light-on-surface mb-1">Icono</label>
-              <div className="flex items-center gap-2">
-                <div className="w-10 h-10 rounded-lg bg-light-surface-container flex items-center justify-center text-light-primary shrink-0 border border-light-outline-variant/60">
-                  <span className="material-symbols-outlined text-xl">
-                    {resolveMaterialIcon(icono)}
-                  </span>
-                </div>
-                <input
-                  type="text"
-                  value={icono}
-                  onChange={(e) => setIcono(e.target.value)}
-                  className="flex-1 px-3 py-2 text-sm font-mono rounded border border-light-outline-variant/80 focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="p-2.5 rounded bg-light-surface-container-low border border-light-outline-variant/40">
-            <span className="text-[10px] font-mono uppercase text-light-outline font-semibold block mb-1.5">
-              Iconos recomendados para tiro con arco:
-            </span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {PRESET_ICONS.map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => setIcono(preset)}
-                  className="px-2 py-1 rounded text-xs bg-white border border-light-outline-variant/60 hover:bg-light-primary hover:text-white transition-colors flex items-center gap-1 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-sm">{preset}</span>
-                  <span>{preset}</span>
-                </button>
-              ))}
-            </div>
+          <div>
+            <label className="block text-xs font-semibold text-light-on-surface mb-1">
+              Slug URL <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+              placeholder="biomecanica-y-postura"
+              className="w-full px-3 py-2 text-sm font-mono rounded border border-light-outline-variant/80 focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

@@ -38,7 +38,7 @@ erDiagram
         text drive_url "Enlace opcional a Google Drive"
         text tipo_archivo "PDF, GUIA, DOC, FICHA, VIDEO, LINK o NULL"
         bool destacado "true = Destacado en índice"
-        int4 orden "Orden de presentación"
+        int4 orden "Orden dentro de Categoría"
         timestamptz created_at
     }
 

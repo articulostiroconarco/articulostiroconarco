@@ -5,9 +5,8 @@ export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const q = searchParams.get('q') || '';
   const category = searchParams.get('category') || '';
-  const level = searchParams.get('level') || '';
 
-  const results = await searchCatalogArticles(q, category, level);
+  const results = await searchCatalogArticles(q, category, '');
   const payload = results.map((a) => ({
     slug: a.slug,
     title: a.title,
@@ -16,7 +15,6 @@ export async function GET(request: NextRequest) {
     categoryRoman: a.categoryRoman,
     number: a.number,
     excerpt: a.excerpt,
-    level: a.level,
     readTime: a.readTime,
     tags: a.tags,
   }));

@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     slug,
     subtitulo: String(body.subtitulo || ''),
     descripcion: String(body.descripcion || ''),
-    icono: String(body.icono || 'target'),
+    ...(body.icono !== undefined ? { icono: String(body.icono) } : {}),
     orden: Number(body.orden || 1),
   };
 

@@ -13,6 +13,7 @@ export interface RawCategory {
 export interface RawArticle {
   id: string;
   categoria_id: string;
+  num_tema: number;
   titulo: string;
   subtitulo: string;
   resumen: string;
@@ -35,6 +36,7 @@ export interface ArticleEntity {
   categoryName: string;
   categoryRoman: string;
   number: string;
+  numTema: number;
   excerpt: string;
   level: string;
   readTime: string;
@@ -78,6 +80,12 @@ export interface WhatsAppConfig {
   encodedMessage: string;
   tooltip: string;
   url: string;
+}
+
+export interface HomeIntroConfig {
+  enabled: boolean;
+  title: string;
+  text: string;
 }
 
 export interface ApiResponse<T = unknown> {

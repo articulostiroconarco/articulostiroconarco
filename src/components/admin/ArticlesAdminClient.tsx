@@ -21,7 +21,7 @@ export function ArticlesAdminClient({
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState('');
   const [featuredFilter, setFeaturedFilter] = useState('');
-  const [sortCol, setSortCol] = useState<'orden' | 'titulo' | 'categoria' | 'destacado'>('orden');
+  const [sortCol, setSortCol] = useState<'num_tema' | 'orden' | 'titulo' | 'categoria' | 'destacado'>('orden');
   const [sortAsc, setSortAsc] = useState(true);
   const [page, setPage] = useState(1);
   const pageSize = 10;
@@ -30,15 +30,14 @@ export function ArticlesAdminClient({
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editId, setEditId] = useState('');
+  const [numTema, setNumTema] = useState('');
   const [titulo, setTitulo] = useState('');
   const [categoriaId, setCategoriaId] = useState(categories[0]?.id || 'cat-1');
   const [subtitulo, setSubtitulo] = useState('');
   const [resumen, setResumen] = useState('');
   const [autor, setAutor] = useState('Damiá Juan Ramis');
-  const [fecha, setFecha] = useState(() => new Date().toISOString().slice(0, 10));
   const [orden, setOrden] = useState(1);
   const [driveUrl, setDriveUrl] = useState('');
-  const [tipoArchivo, setTipoArchivo] = useState('PDF');
   const [destacado, setDestacado] = useState(false);
 
   // Modal eliminar
@@ -60,13 +59,15 @@ export function ArticlesAdminClient({
       if (featuredFilter === '1' && !art.destacado) return false;
       if (featuredFilter === '0' && art.destacado) return false;
       if (!q) return true;
-      const haystack = `${art.titulo || ''} ${art.subtitulo || ''} ${art.resumen || ''}`.toLowerCase();
+      const haystack = `${art.num_tema ?? ''} ${art.titulo || ''} ${art.subtitulo || ''} ${art.resumen || ''}`.toLowerCase();
       return haystack.includes(q);
     });
 
     filtered.sort((a, b) => {
       let cmp = 0;
-      if (sortCol === 'orden') {
+      if (sortCol === 'num_tema') {
+        cmp = Number(a.num_tema || 0) - Number(b.num_tema || 0);
+      } else if (sortCol === 'orden') {
         cmp = Number(a.orden || 0) - Number(b.orden || 0);
       } else if (sortCol === 'titulo') {
         cmp = String(a.titulo || '').localeCompare(String(b.titulo || ''), 'es');
@@ -97,38 +98,51 @@ export function ArticlesAdminClient({
   };
 
   const openNew = () => {
+    const maxTema = articles.reduce((max, art) => Math.max(max, Number(art.num_tema || 0)), 0);
+    const nextTema = maxTema > 0 ? maxTema + 5 : 5;
     setEditId('');
+    setNumTema(String(nextTema));
     setTitulo('');
     setCategoriaId(categories[0]?.id || 'cat-1');
     setSubtitulo('');
     setResumen('');
     setAutor('Damiá Juan Ramis');
-    setFecha(new Date().toISOString().slice(0, 10));
     setOrden(1);
     setDriveUrl('');
-    setTipoArchivo('PDF');
     setDestacado(false);
     setModalOpen(true);
   };
 
   const openEdit = (art: RawArticle) => {
     setEditId(art.id);
+    setNumTema(art.num_tema !== undefined && art.num_tema !== null ? String(art.num_tema) : '');
     setTitulo(art.titulo || '');
     setCategoriaId(art.categoria_id || categories[0]?.id || 'cat-1');
     setSubtitulo(art.subtitulo || '');
     setResumen(art.resumen || '');
     setAutor(art.autor || 'Damiá Juan Ramis');
-    setFecha(art.fecha || new Date().toISOString().slice(0, 10));
     setOrden(Number(art.orden || 1));
     setDriveUrl(art.drive_url || '');
-    const rawTipo = (art.tipo_archivo || '').toUpperCase().trim();
-    setTipoArchivo(rawTipo === 'GUÍA' ? 'GUIA' : rawTipo === 'VÍDEO' ? 'VIDEO' : rawTipo);
     setDestacado(Boolean(art.destacado));
     setModalOpen(true);
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const parsedNumTema = Number(numTema.trim());
+    if (!numTema.trim() || !Number.isInteger(parsedNumTema) || parsedNumTema < 1) {
+      showToast('El Nº de Tema es obligatorio y debe ser un número entero mayor o igual que 1.', 'error');
+      return;
+    }
+    const duplicate = articles.find((a) => a.id !== editId && Number(a.num_tema) === parsedNumTema);
+    if (duplicate) {
+      showToast(
+        `El Nº de Tema ${parsedNumTema} ya está asignado a "${duplicate.titulo}". Elige otro número.`,
+        'error'
+      );
+      return;
+    }
+
     setSaving(true);
     try {
       const res = await fetch('/api/admin/articulos/save', {
@@ -139,15 +153,14 @@ export function ArticlesAdminClient({
         },
         body: JSON.stringify({
           id: editId,
+          num_tema: parsedNumTema,
           titulo,
           categoria_id: categoriaId,
           subtitulo,
           resumen,
           autor,
-          fecha,
           orden,
           drive_url: driveUrl,
-          tipo_archivo: tipoArchivo,
           destacado,
         }),
       });
@@ -300,6 +313,15 @@ export function ArticlesAdminClient({
             <thead>
               <tr className="bg-light-surface-container text-light-on-surface text-[11px] font-mono uppercase tracking-wider border-b border-light-outline-variant/60">
                 <th
+                  onClick={() => toggleSort('num_tema')}
+                  aria-sort={
+                    sortCol === 'num_tema' ? (sortAsc ? 'ascending' : 'descending') : 'none'
+                  }
+                  className="py-3 px-4 sortable-header whitespace-nowrap"
+                >
+                  Nº Tema
+                </th>
+                <th
                   onClick={() => toggleSort('orden')}
                   aria-sort={
                     sortCol === 'orden' ? (sortAsc ? 'ascending' : 'descending') : 'none'
@@ -326,7 +348,7 @@ export function ArticlesAdminClient({
                 >
                   Categoría
                 </th>
-                <th className="py-3 px-4">Tipo / Drive</th>
+                <th className="py-3 px-4">Drive</th>
                 <th
                   onClick={() => toggleSort('destacado')}
                   aria-sort={
@@ -342,7 +364,7 @@ export function ArticlesAdminClient({
             <tbody className="divide-y divide-light-outline-variant/40 text-sm">
               {paginated.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-light-outline text-sm">
+                  <td colSpan={7} className="py-8 text-center text-light-outline text-sm">
                     {articles.length === 0
                       ? 'No hay artículos en Supabase todavía.'
                       : 'No se han encontrado artículos que coincidan con los filtros seleccionados.'}
@@ -354,6 +376,9 @@ export function ArticlesAdminClient({
                     key={art.id}
                     className="hover:bg-light-surface-container-low/60 transition-colors"
                   >
+                    <td className="py-3 px-4 font-mono text-xs font-semibold text-light-primary whitespace-nowrap">
+                      {art.num_tema}
+                    </td>
                     <td className="py-3 px-4 font-mono text-xs text-light-outline">
                       #{art.orden || 1}
                     </td>
@@ -379,12 +404,10 @@ export function ArticlesAdminClient({
                           className="inline-flex items-center gap-1 text-gold-accent hover:underline font-mono"
                         >
                           <span className="material-symbols-outlined text-sm">attach_file</span>
-                          <span>{art.tipo_archivo || 'DOC'}</span>
+                          <span>Ver en Drive</span>
                         </a>
                       ) : (
-                        <span className="text-light-outline font-mono text-[11px]">
-                          {art.tipo_archivo || '—'}
-                        </span>
+                        <span className="text-light-outline font-mono text-[11px]">—</span>
                       )}
                     </td>
                     <td className="py-3 px-4 text-xs">
@@ -497,6 +520,21 @@ export function ArticlesAdminClient({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
+              <label className="block text-xs font-semibold text-light-on-surface mb-1">
+                Nº de Tema <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="number"
+                required
+                min={1}
+                step={1}
+                value={numTema}
+                onChange={(e) => setNumTema(e.target.value)}
+                placeholder="Ej: 5"
+                className="w-full px-3 py-2 text-sm rounded border border-light-outline-variant/80 focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+              />
+            </div>
+            <div>
               <label className="block text-xs font-semibold text-light-on-surface mb-1">Autor</label>
               <input
                 type="text"
@@ -506,17 +544,8 @@ export function ArticlesAdminClient({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-light-on-surface mb-1">Fecha</label>
-              <input
-                type="date"
-                value={fecha}
-                onChange={(e) => setFecha(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded border border-light-outline-variant/80 focus:border-light-primary"
-              />
-            </div>
-            <div>
               <label className="block text-xs font-semibold text-light-on-surface mb-1">
-                Orden de Presentación
+                Orden dentro de Categoría
               </label>
               <input
                 type="number"
@@ -528,39 +557,18 @@ export function ArticlesAdminClient({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-light-on-surface mb-1">
-                Enlace a Google Drive o Documento{' '}
-                <span className="text-xs font-normal text-light-outline">(Opcional)</span>
-              </label>
-              <input
-                type="url"
-                value={driveUrl}
-                onChange={(e) => setDriveUrl(e.target.value)}
-                placeholder="https://drive.google.com/..."
-                className="w-full px-3 py-2 text-sm rounded border border-light-outline-variant/80 focus:border-light-primary"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-light-on-surface mb-1">
-                Tipo de Documento{' '}
-                <span className="text-xs font-normal text-light-outline">(Opcional)</span>
-              </label>
-              <select
-                value={tipoArchivo}
-                onChange={(e) => setTipoArchivo(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded border border-light-outline-variant/80 focus:border-light-primary"
-              >
-                <option value="">-- Sin documento --</option>
-                <option value="PDF">PDF</option>
-                <option value="GUIA">Guía</option>
-                <option value="DOC">Documento</option>
-                <option value="FICHA">Ficha Técnica</option>
-                <option value="VIDEO">Vídeo</option>
-                <option value="LINK">Enlace Externo</option>
-              </select>
-            </div>
+          <div>
+            <label className="block text-xs font-semibold text-light-on-surface mb-1">
+              Enlace a Google Drive o Documento{' '}
+              <span className="text-xs font-normal text-light-outline">(Opcional)</span>
+            </label>
+            <input
+              type="url"
+              value={driveUrl}
+              onChange={(e) => setDriveUrl(e.target.value)}
+              placeholder="https://drive.google.com/..."
+              className="w-full px-3 py-2 text-sm rounded border border-light-outline-variant/80 focus:border-light-primary"
+            />
           </div>
 
           <div className="pt-2 flex items-center gap-2">

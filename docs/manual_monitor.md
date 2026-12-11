@@ -68,7 +68,7 @@ Desde aquí publicas, actualizas y organizas las monografías y documentos técn
   * **Título** y **Categoría** a la que pertenece.
   * **Subtítulo o Frase Clave:** Resumen corto que aparece en tarjetas y listados.
   * **Resumen / Contenido Técnico:** Explicación detallada del procedimiento o contenido del artículo.
-  * **Autor**, **Fecha** y **Orden de Presentación**.
+  * **Autor**, **Fecha** y **Orden dentro de Categoría**.
   * **Enlace a Google Drive o Documento** *(opcional)*: Pega el enlace de Google Drive para que el lector pueda verlo en el visor integrado y descargarlo en PDF. Si se deja vacío, la web mostrará la ficha editorial con el texto completo en línea.
   * **Tipo de Documento** *(opcional)*: *Sin documento*, *PDF*, *Guía*, *Documento*, *Ficha Técnica*, *Vídeo* o *Enlace Externo*.
   * **Destacado:** Marca esta casilla si quieres resaltar el artículo como monografía destacada en la portada.

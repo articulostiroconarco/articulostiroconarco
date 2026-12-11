@@ -17,7 +17,7 @@ export function AdminShell({ userEmail, children }: Props) {
     { href: '/admin/categorias', label: 'Categorías', icon: 'category', exact: false },
     { href: '/admin/articulos', label: 'Artículos', icon: 'article', exact: false },
     { href: '/admin/mensajes', label: 'Buzón de Consultas', icon: 'inbox', exact: false },
-    { href: '/admin/configuracion', label: 'WhatsApp y Ajustes', icon: 'settings', exact: false },
+    { href: '/admin/configuracion', label: 'Configuración Web', icon: 'settings', exact: false },
   ];
 
   return (

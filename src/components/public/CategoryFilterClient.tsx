@@ -11,19 +11,13 @@ interface Props {
 
 export function CategoryFilterClient({ category, nextCategory }: Props) {
   const [query, setQuery] = useState('');
-  const [level, setLevel] = useState('all');
 
   const totalArticles = category.articles.length;
-  const iniciacionCount = category.articles.filter((a) => a.level === 'Iniciación').length;
-  const intermedioCount = category.articles.filter((a) => a.level === 'Intermedio').length;
-  const avanzadoCount = category.articles.filter((a) => a.level === 'Avanzado').length;
 
   const q = query.trim().toLowerCase();
   const filtered = category.articles.filter((art) => {
-    const matchLevel = level === 'all' || art.level.toLowerCase() === level.toLowerCase();
     const haystack = `${art.title} ${art.excerpt} ${art.tags.join(' ')}`.toLowerCase();
-    const matchQuery = q === '' || haystack.includes(q);
-    return matchLevel && matchQuery;
+    return q === '' || haystack.includes(q);
   });
 
   return (
@@ -82,59 +76,6 @@ export function CategoryFilterClient({ category, nextCategory }: Props) {
                   />
                 </div>
               </label>
-
-              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar artículos por nivel">
-                <button
-                  type="button"
-                  onClick={() => setLevel('all')}
-                  className={`px-3 py-1 rounded-xs font-label text-label-md transition-colors cursor-pointer ${
-                    level === 'all'
-                      ? 'bg-light-primary text-light-on-primary'
-                      : 'border border-light-outline-variant text-light-on-surface-variant hover:border-light-primary hover:text-light-primary'
-                  }`}
-                >
-                  Todos ({totalArticles})
-                </button>
-                {iniciacionCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setLevel('Iniciación')}
-                    className={`px-3 py-1 rounded-xs font-label text-label-md transition-colors cursor-pointer ${
-                      level === 'Iniciación'
-                        ? 'bg-light-primary text-light-on-primary'
-                        : 'border border-light-outline-variant text-light-on-surface-variant hover:border-light-primary hover:text-light-primary'
-                    }`}
-                  >
-                    Iniciación ({iniciacionCount})
-                  </button>
-                )}
-                {intermedioCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setLevel('Intermedio')}
-                    className={`px-3 py-1 rounded-xs font-label text-label-md transition-colors cursor-pointer ${
-                      level === 'Intermedio'
-                        ? 'bg-light-primary text-light-on-primary'
-                        : 'border border-light-outline-variant text-light-on-surface-variant hover:border-light-primary hover:text-light-primary'
-                    }`}
-                  >
-                    Intermedio ({intermedioCount})
-                  </button>
-                )}
-                {avanzadoCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setLevel('Avanzado')}
-                    className={`px-3 py-1 rounded-xs font-label text-label-md transition-colors cursor-pointer ${
-                      level === 'Avanzado'
-                        ? 'bg-light-primary text-light-on-primary'
-                        : 'border border-light-outline-variant text-light-on-surface-variant hover:border-light-primary hover:text-light-primary'
-                    }`}
-                  >
-                    Avanzado ({avanzadoCount})
-                  </button>
-                )}
-              </div>
             </div>
           </div>
         </div>
@@ -150,13 +91,6 @@ export function CategoryFilterClient({ category, nextCategory }: Props) {
             </div>
           ) : (
             filtered.map((art) => {
-              const badgeClass =
-                art.level === 'Iniciación'
-                  ? 'bg-light-surface-container text-light-on-surface-variant'
-                  : art.level === 'Intermedio'
-                  ? 'bg-gold-tint text-light-tertiary'
-                  : 'bg-light-secondary-container text-light-on-secondary-container';
-
               return (
                 <article
                   key={art.slug}
@@ -179,9 +113,6 @@ export function CategoryFilterClient({ category, nextCategory }: Props) {
                     </div>
                   </div>
                   <div className="flex items-center gap-3 shrink-0 pl-8 sm:pl-0">
-                    <span className={`font-label text-label-md px-2.5 py-0.5 rounded-xs ${badgeClass}`}>
-                      {art.level}
-                    </span>
                     <Link
                       href={`/articulo/${encodeURIComponent(art.slug)}`}
                       className="inline-flex items-center gap-1 font-mono text-mono-sm text-light-primary hover:text-light-secondary font-semibold transition-colors"
@@ -211,13 +142,10 @@ export function CategoryFilterClient({ category, nextCategory }: Props) {
             </p>
             <button
               type="button"
-              onClick={() => {
-                setQuery('');
-                setLevel('all');
-              }}
+              onClick={() => setQuery('')}
               className="px-4 py-2 rounded-sm border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low transition-colors cursor-pointer"
             >
-              Restablecer filtros
+              Limpiar búsqueda
             </button>
           </div>
         )}

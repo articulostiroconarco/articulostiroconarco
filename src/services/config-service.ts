@@ -1,5 +1,5 @@
 import { getConfigValue, upsertConfigValue } from '@/repositories/config-repository';
-import type { WhatsAppConfig } from '@/types/domain';
+import type { HomeIntroConfig, WhatsAppConfig } from '@/types/domain';
 
 export const DEFAULT_WHATSAPP_PHONE = '34600000000';
 export const DEFAULT_WHATSAPP_MSG =
@@ -88,4 +88,48 @@ export async function updateWhatsAppAndNotificationConfig(input: {
   }
 
   return okPhone && okMsg && okTooltip;
+}
+
+export async function getHomeIntroConfig(): Promise<HomeIntroConfig> {
+  const [rawEnabled, title, text] = await Promise.all([
+    getConfigValue('home_intro_activo', 'true'),
+    getConfigValue('home_intro_titulo', ''),
+    getConfigValue('home_intro_texto', ''),
+  ]);
+
+  return {
+    enabled: rawEnabled !== 'false',
+    title: title.trim(),
+    text: text.trim(),
+  };
+}
+
+export async function updateHomeIntroConfig(input: {
+  enabled: boolean;
+  title: string;
+  text: string;
+}): Promise<boolean> {
+  const enabledStr = input.enabled ? 'true' : 'false';
+  const title = input.title.trim().slice(0, 180);
+  const text = input.text.trim().slice(0, 4000);
+
+  const [okEnabled, okTitle, okText] = await Promise.all([
+    upsertConfigValue(
+      'home_intro_activo',
+      enabledStr,
+      'Visibilidad del bloque de introducción en la página principal antes del portfolio'
+    ),
+    upsertConfigValue(
+      'home_intro_titulo',
+      title,
+      'Título opcional del bloque de introducción en la página principal'
+    ),
+    upsertConfigValue(
+      'home_intro_texto',
+      text,
+      'Texto de introducción mostrado en la página principal antes del portfolio'
+    ),
+  ]);
+
+  return okEnabled && okTitle && okText;
 }

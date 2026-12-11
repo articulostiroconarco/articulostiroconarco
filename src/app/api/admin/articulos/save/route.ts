@@ -23,20 +23,35 @@ export async function POST(request: NextRequest) {
   const id = String(body.id || '').trim();
   const titulo = String(body.titulo || '').trim();
   const categoria_id = String(body.categoria_id || '').trim();
+  const rawNumTema = body.num_tema;
+  const num_tema =
+    rawNumTema === undefined || rawNumTema === null || String(rawNumTema).trim() === ''
+      ? NaN
+      : Number(rawNumTema);
 
   if (!titulo) {
     return NextResponse.json({ success: false, error: 'El título del artículo es obligatorio.' }, { status: 422 });
   }
 
+  if (!Number.isInteger(num_tema) || num_tema < 1) {
+    return NextResponse.json(
+      { success: false, error: 'El Nº de Tema es obligatorio y debe ser un número entero mayor o igual que 1.' },
+      { status: 422 }
+    );
+  }
+
   const payload = {
     categoria_id,
+    num_tema,
     titulo,
     subtitulo: String(body.subtitulo || ''),
     resumen: String(body.resumen || ''),
     autor: String(body.autor || 'Damiá Juan Ramis'),
-    fecha: String(body.fecha || new Date().toISOString().slice(0, 10)),
+    ...(body.fecha !== undefined ? { fecha: String(body.fecha) } : {}),
     drive_url: body.drive_url ? String(body.drive_url) : null,
-    tipo_archivo: body.tipo_archivo ? String(body.tipo_archivo) : null,
+    ...(body.tipo_archivo !== undefined
+      ? { tipo_archivo: body.tipo_archivo ? String(body.tipo_archivo) : null }
+      : {}),
     destacado: Boolean(body.destacado),
     orden: Number(body.orden || 1),
   };
@@ -44,7 +59,8 @@ export async function POST(request: NextRequest) {
   if (id) {
     const res = await updateArticleInSupabase(id, payload);
     if (!res.success) {
-      return NextResponse.json({ success: false, error: res.error || 'No se pudo actualizar el artículo.' }, { status: 500 });
+      const status = res.code === '23505' ? 409 : 500;
+      return NextResponse.json({ success: false, error: res.error || 'No se pudo actualizar el artículo.' }, { status });
     }
     return NextResponse.json({
       success: true,
@@ -54,7 +70,8 @@ export async function POST(request: NextRequest) {
 
   const created = await createArticleInSupabase(payload);
   if (!created.success) {
-    return NextResponse.json({ success: false, error: created.error || 'Error al crear el artículo.' }, { status: 500 });
+    const status = created.code === '23505' ? 409 : 500;
+    return NextResponse.json({ success: false, error: created.error || 'Error al crear el artículo.' }, { status });
   }
 
   return NextResponse.json({

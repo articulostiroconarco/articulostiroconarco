@@ -37,12 +37,6 @@ export default async function ArticleShowPage({ params }: Props) {
 
   const related = await getRelatedArticles(article, 3);
   const pdfFilename = `${article.number}-${article.slug}.pdf`;
-  const levelBadgeClass =
-    article.level === 'Iniciación'
-      ? 'bg-light-surface-container text-light-on-surface-variant'
-      : article.level === 'Intermedio'
-      ? 'bg-gold-tint text-light-tertiary'
-      : 'bg-light-secondary-container text-light-on-secondary-container';
 
   const driveViewUrl = article.driveUrl || 'https://drive.google.com';
   const drivePreviewUrl = article.drivePreviewUrl;
@@ -65,11 +59,6 @@ export default async function ArticleShowPage({ params }: Props) {
               </span>
               <span>Volver al índice general</span>
             </Link>
-            <div className="flex items-center gap-3">
-              <span className={`font-label text-label-md px-2.5 py-0.5 rounded-xs ${levelBadgeClass}`}>
-                {article.level}
-              </span>
-            </div>
           </div>
 
           {/* Cabecera editorial */}
@@ -94,10 +83,10 @@ export default async function ArticleShowPage({ params }: Props) {
             <section id="visor-pdf" aria-labelledby="visor-pdf-heading" className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="visor-pdf-heading" className="font-headline text-headline-md text-light-on-surface">
-                  Documento {article.fileType || 'Técnico'}
+                  Documento Técnico
                 </h2>
                 <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                  {article.fileType || 'Doc'} · Google Drive
+                  {drivePreviewUrl ? 'Google Drive' : 'Ficha técnica'}
                 </span>
               </div>
 
@@ -117,7 +106,7 @@ export default async function ArticleShowPage({ params }: Props) {
                       <span className="font-body text-body-sm text-light-on-surface-variant">
                         {drivePreviewUrl
                           ? 'Alojado en Google Drive · Lectura integrada'
-                          : `Por ${article.author} · ${article.publishedAt}`}
+                          : `Por ${article.author}`}
                       </span>
                     </div>
                   </div>
@@ -147,7 +136,7 @@ export default async function ArticleShowPage({ params }: Props) {
                             download
                           </span>
                           <span className="font-label text-label-md whitespace-nowrap">
-                            Descargar {article.fileType || 'Documento'}
+                            Descargar Documento
                           </span>
                         </a>
                       </>

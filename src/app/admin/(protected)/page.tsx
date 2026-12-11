@@ -36,7 +36,14 @@ export default async function AdminDashboardPage() {
             Administra tu catálogo técnico y atiende las solicitudes de tus alumnos.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/categorias?nueva=1"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-white text-xs font-semibold hover:bg-light-primary-container transition-colors shadow-sm"
+          >
+            <span className="material-symbols-outlined text-sm">create_new_folder</span>
+            <span>Nueva Categoría</span>
+          </Link>
           <Link
             href="/admin/articulos"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-white text-xs font-semibold hover:bg-light-primary-container transition-colors shadow-sm"
@@ -242,9 +249,6 @@ export default async function AdminDashboardPage() {
                         {art.subtitulo || art.autor}
                       </p>
                     </div>
-                    <span className="text-[11px] font-mono text-light-outline shrink-0">
-                      {art.fecha}
-                    </span>
                   </div>
                 ))}
               </div>

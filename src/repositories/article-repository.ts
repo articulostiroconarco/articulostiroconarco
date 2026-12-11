@@ -152,7 +152,7 @@ function hydrateCatalog(rawCategories: RawCategory[], rawArticles: RawArticle[])
     const publishedAt = art.fecha ? String(art.fecha) : new Date().toISOString().slice(0, 10);
 
     const level = String(
-      art.nivel || (fileType === 'GUIA' ? 'Avanzado' : isFeatured ? 'Intermedio' : 'Iniciación')
+      art.nivel || (isFeatured ? 'Intermedio' : 'Iniciación')
     );
 
     const contentHtml =
@@ -163,7 +163,7 @@ function hydrateCatalog(rawCategories: RawCategory[], rawArticles: RawArticle[])
       `<p class="text-body-md text-light-on-surface-variant leading-relaxed">${escapeHtml(excerpt)}</p>` +
       '</div>';
 
-    const tags = [fileType || level, catName].filter(Boolean) as string[];
+    const tags = [catName].filter(Boolean) as string[];
 
     const entity: ArticleEntity = {
       slug,
@@ -174,6 +174,7 @@ function hydrateCatalog(rawCategories: RawCategory[], rawArticles: RawArticle[])
       categoryName: catName,
       categoryRoman: catRoman,
       number,
+      numTema: Number(art.num_tema ?? 0),
       excerpt,
       level,
       readTime: '',
@@ -210,7 +211,7 @@ export const getCachedCatalog = unstable_cache(
     ]);
     return hydrateCatalog(rawCategories, rawArticles);
   },
-  ['damia-catalog-v1'],
+  ['damia-catalog-v2'],
   { tags: ['catalog'], revalidate: 120 }
 );
 
@@ -291,6 +292,7 @@ function slugifyId(title: string): string {
 export async function createArticleInSupabase(input: {
   id?: string;
   categoria_id: string;
+  num_tema: number;
   titulo: string;
   subtitulo?: string;
   resumen?: string;
@@ -300,13 +302,14 @@ export async function createArticleInSupabase(input: {
   tipo_archivo?: string | null;
   destacado?: boolean;
   orden?: number;
-}): Promise<{ success: boolean; data?: RawArticle; error?: string }> {
+}): Promise<{ success: boolean; data?: RawArticle; error?: string; code?: string }> {
   const supabase = await createServerSupabaseClient();
   const id = (input.id || '').trim() || slugifyId(input.titulo);
 
   const payload = {
     id,
     categoria_id: input.categoria_id.trim() || 'cat-1',
+    num_tema: input.num_tema,
     titulo: input.titulo.trim(),
     subtitulo: (input.subtitulo || '').trim(),
     resumen: (input.resumen || '').trim(),
@@ -325,7 +328,14 @@ export async function createArticleInSupabase(input: {
     .single();
 
   if (error) {
-    return { success: false, error: error.message };
+    if (error.code === '23505') {
+      return {
+        success: false,
+        code: '23505',
+        error: `Ya existe otro artículo con el Nº de Tema ${input.num_tema}.`,
+      };
+    }
+    return { success: false, code: error.code, error: error.message };
   }
 
   revalidateCatalogCache();
@@ -336,6 +346,7 @@ export async function updateArticleInSupabase(
   id: string,
   input: {
     categoria_id?: string;
+    num_tema?: number;
     titulo?: string;
     subtitulo?: string;
     resumen?: string;
@@ -346,11 +357,12 @@ export async function updateArticleInSupabase(
     destacado?: boolean;
     orden?: number;
   }
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; code?: string }> {
   const supabase = await createServerSupabaseClient();
   const payload: Record<string, unknown> = {};
 
   if (input.categoria_id !== undefined) payload.categoria_id = input.categoria_id.trim();
+  if (input.num_tema !== undefined) payload.num_tema = input.num_tema;
   if (input.titulo !== undefined) payload.titulo = input.titulo.trim();
   if (input.subtitulo !== undefined) payload.subtitulo = input.subtitulo.trim();
   if (input.resumen !== undefined) payload.resumen = input.resumen.trim();
@@ -368,7 +380,14 @@ export async function updateArticleInSupabase(
   const { error } = await supabase.from('articulos').update(payload).eq('id', id);
 
   if (error) {
-    return { success: false, error: error.message };
+    if (error.code === '23505') {
+      return {
+        success: false,
+        code: '23505',
+        error: `Ya existe otro artículo con el Nº de Tema ${input.num_tema ?? ''}.`.trim(),
+      };
+    }
+    return { success: false, code: error.code, error: error.message };
   }
 
   revalidateCatalogCache();

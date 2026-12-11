@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getAuthenticatedAdmin } from '@/lib/supabase/server';
 import { validateCsrfRequest } from '@/lib/security/csrf';
-import { getWhatsAppConfig, updateWhatsAppAndNotificationConfig } from '@/services/config-service';
+import {
+  getHomeIntroConfig,
+  getWhatsAppConfig,
+  updateHomeIntroConfig,
+  updateWhatsAppAndNotificationConfig,
+} from '@/services/config-service';
 
 export async function POST(request: NextRequest) {
   const admin = await getAuthenticatedAdmin();
@@ -13,6 +18,31 @@ export async function POST(request: NextRequest) {
   }
 
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+
+  if (body.section === 'home_intro') {
+    const ok = await updateHomeIntroConfig({
+      enabled: body.home_intro_activo !== false,
+      title: String(body.home_intro_titulo || ''),
+      text: String(body.home_intro_texto || ''),
+    });
+
+    if (!ok) {
+      return NextResponse.json(
+        { success: false, error: 'Error al guardar el texto de introducción.' },
+        { status: 500 }
+      );
+    }
+
+    const homeIntro = await getHomeIntroConfig();
+    return NextResponse.json({
+      success: true,
+      data: {
+        message: 'Texto de introducción guardado con éxito.',
+        homeIntro,
+      },
+    });
+  }
+
   const ok = await updateWhatsAppAndNotificationConfig({
     phone: String(body.whatsapp_telefono || ''),
     message: String(body.whatsapp_mensaje || ''),
