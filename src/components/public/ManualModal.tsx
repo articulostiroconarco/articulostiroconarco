@@ -94,7 +94,7 @@ export function ManualModalButton({
         ref={dialogRef}
         className={`w-[calc(100%-2rem)] ${
           isMonitor ? 'max-w-4xl' : 'max-w-3xl'
-        } rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-0 text-light-on-surface m-auto shadow-2xl backdrop:bg-black/60`}
+        } rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-0 text-left text-light-on-surface m-auto shadow-2xl backdrop:bg-black/60`}
       >
         <header className="flex items-center justify-between gap-4 px-6 py-4 border-b border-white/10 bg-light-primary text-white">
           <div className="flex items-center gap-3">

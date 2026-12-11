@@ -243,7 +243,7 @@ export function ManualRenderer({
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 text-left">
       {/* Portada / Introducción */}
       {(title || introLines.some((l) => l.trim())) && (
         <div className="rounded-lg bg-white border border-light-outline-variant/60 p-5 shadow-sm">
@@ -278,7 +278,7 @@ export function ManualRenderer({
                     <span className="material-symbols-outlined text-[14px] text-gold-accent">
                       {isMonitor ? sectionIcons[idx] || 'bookmark' : 'bookmark'}
                     </span>
-                    <span>{sec.title}</span>
+                    <span>{sec.title.replace(/`/g, '')}</span>
                   </button>
                 ))}
               </div>
@@ -302,7 +302,7 @@ export function ManualRenderer({
                 </span>
               </span>
               <h3 className="font-display text-base sm:text-lg font-bold text-light-primary uppercase tracking-tight">
-                {sec.title}
+                {renderInline(sec.title)}
               </h3>
             </div>
             <div>{renderLines(sec.lines)}</div>
