@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ArticleEntity, CategoryGroup } from '@/types/domain';
 
 interface Props {
@@ -11,9 +11,31 @@ interface Props {
 
 type CatalogTab = 'all' | 'categories';
 
+const TAB_STORAGE_KEY = 'damia_catalog_active_tab';
+
 export function HomeCatalogClient({ categories, articles }: Props) {
   const [activeTab, setActiveTab] = useState<CatalogTab>('categories');
   const [query, setQuery] = useState<string>('');
+
+  useEffect(() => {
+    try {
+      const saved = window.sessionStorage.getItem(TAB_STORAGE_KEY);
+      if (saved === 'all' || saved === 'categories') {
+        setActiveTab(saved);
+      }
+    } catch {
+      // Ignorar si sessionStorage no está disponible
+    }
+  }, []);
+
+  const handleSelectTab = (tab: CatalogTab) => {
+    setActiveTab(tab);
+    try {
+      window.sessionStorage.setItem(TAB_STORAGE_KEY, tab);
+    } catch {
+      // Ignorar si sessionStorage no está disponible
+    }
+  };
 
   const totalArticlesCount = articles.length || categories.reduce((acc, c) => acc + c.articles.length, 0);
   const normalizedQuery = query.trim().toLowerCase();
@@ -45,8 +67,8 @@ export function HomeCatalogClient({ categories, articles }: Props) {
   }, [isSearching, normalizedQuery, sortedAllArticles]);
 
   return (
-    <>
-      {/* Pestañas de selección de vista antes de la sección portfolio */}
+    <div id="portfolio" className="scroll-mt-20">
+      {/* Pestañas de selección de vista antes de la sección de artículos */}
       <div className="border-t border-light-outline-variant bg-light-surface-container-low py-8 md:py-10">
         <div className="max-w-[1200px] mx-auto px-6 md:px-12 flex flex-col gap-4">
           <div className="flex items-center gap-3">
@@ -67,7 +89,7 @@ export function HomeCatalogClient({ categories, articles }: Props) {
               id="tab-todos-articulos"
               aria-selected={activeTab === 'all'}
               aria-controls="todos-articulos"
-              onClick={() => setActiveTab('all')}
+              onClick={() => handleSelectTab('all')}
               className={`group relative flex items-center justify-between gap-4 p-5 rounded-sm border-2 text-left transition-all duration-200 cursor-pointer ${
                 activeTab === 'all'
                   ? 'bg-light-primary text-white border-light-primary shadow-lg ring-2 ring-gold-accent/50'
@@ -115,8 +137,8 @@ export function HomeCatalogClient({ categories, articles }: Props) {
               role="tab"
               id="tab-articulos-categorias"
               aria-selected={activeTab === 'categories'}
-              aria-controls="portfolio"
-              onClick={() => setActiveTab('categories')}
+              aria-controls="articulos-categorias"
+              onClick={() => handleSelectTab('categories')}
               className={`group relative flex items-center justify-between gap-4 p-5 rounded-sm border-2 text-left transition-all duration-200 cursor-pointer ${
                 activeTab === 'categories'
                   ? 'bg-light-primary text-white border-light-primary shadow-lg ring-2 ring-gold-accent/50'
@@ -164,7 +186,7 @@ export function HomeCatalogClient({ categories, articles }: Props) {
 
       {activeTab === 'categories' ? (
         <section
-          id="portfolio"
+          id="articulos-categorias"
           role="tabpanel"
           aria-labelledby="tab-articulos-categorias"
           className="py-16 md:py-24 border-t border-light-outline-variant bg-light-surface"
@@ -449,6 +471,6 @@ export function HomeCatalogClient({ categories, articles }: Props) {
           </div>
         </section>
       )}
-    </>
+    </div>
   );
 }
