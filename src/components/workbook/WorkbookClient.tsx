@@ -104,10 +104,12 @@ export function WorkbookClient() {
   // Semáforo y Cronómetro
   const [timerDuration, setTimerDuration] = useState<number>(120);
   const [timerRemaining, setTimerRemaining] = useState<number>(120);
-  const [timerState, setTimerState] = useState<'idle' | 'running' | 'paused' | 'emergency'>('idle');
+  const [timerState, setTimerState] = useState<'idle' | 'prep' | 'running' | 'paused' | 'emergency'>('idle');
+  const [prepRemaining, setPrepRemaining] = useState<number>(10);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const timerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const timerSessionRef = useRef<number>(0);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const clearHistoryDialogRef = useRef<HTMLDialogElement | null>(null);
 
@@ -372,20 +374,45 @@ export function WorkbookClient() {
     }, 1000);
   }, [playWhistleTone]);
 
+  const runPrepCountdown = useCallback(
+    (sessionId: number) => {
+      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+      let remaining = 10;
+      setPrepRemaining(remaining);
+      timerIntervalRef.current = setInterval(() => {
+        if (sessionId !== timerSessionRef.current) {
+          if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+          return;
+        }
+        remaining -= 1;
+        if (remaining > 0) {
+          setPrepRemaining(remaining);
+          return;
+        }
+        if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+        setPrepRemaining(0);
+        playWhistleTone(1);
+        setTimerState('running');
+        runCountdown();
+      }, 1000);
+    },
+    [playWhistleTone, runCountdown]
+  );
+
   const startTimer = () => {
-    if (timerState === 'running') return;
+    if (timerState === 'running' || timerState === 'prep') return;
     const startingFresh = timerRemaining === timerDuration || timerRemaining === 0;
     if (timerRemaining === 0) {
       setTimerRemaining(timerDuration);
     }
     if (startingFresh) {
-      showToast('Llamada a la línea de tiro. Comenzando serie...', 'success');
+      const sessionId = ++timerSessionRef.current;
+      setPrepRemaining(10);
+      setTimerState('prep');
+      showToast('Llamada a la línea de tiro (10 s). Prepárate...', 'success');
       playWhistleTone(2, () => {
-        setTimeout(() => {
-          playWhistleTone(1);
-          setTimerState('running');
-          runCountdown();
-        }, 1000);
+        if (sessionId !== timerSessionRef.current) return;
+        runPrepCountdown(sessionId);
       });
     } else {
       setTimerState('running');
@@ -401,12 +428,15 @@ export function WorkbookClient() {
   };
 
   const resetTimer = (newDuration = timerDuration) => {
+    timerSessionRef.current += 1;
     if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+    setPrepRemaining(10);
     setTimerRemaining(newDuration);
     setTimerState('idle');
   };
 
   const emergencyStop = () => {
+    timerSessionRef.current += 1;
     if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
     setTimerState('emergency');
     playWhistleTone(4);
@@ -659,8 +689,9 @@ export function WorkbookClient() {
     );
   };
 
-  const formattedClock = `${String(Math.floor(timerRemaining / 60)).padStart(2, '0')}:${String(
-    timerRemaining % 60
+  const displaySeconds = timerState === 'prep' ? prepRemaining : timerRemaining;
+  const formattedClock = `${String(Math.floor(displaySeconds / 60)).padStart(2, '0')}:${String(
+    displaySeconds % 60
   ).padStart(2, '0')}`;
 
   return (
@@ -1459,7 +1490,9 @@ export function WorkbookClient() {
                   className="flex flex-col items-center justify-center p-8 rounded-sm bg-light-surface-container text-center transition-colors duration-300 border-2"
                   style={{
                     borderColor:
-                      timerState === 'running'
+                      timerState === 'prep'
+                        ? '#f59e0b'
+                        : timerState === 'running'
                         ? timerRemaining > 30
                           ? '#10b981'
                           : '#f59e0b'
@@ -1470,7 +1503,9 @@ export function WorkbookClient() {
                 >
                   <div
                     className={`font-headline text-title-lg uppercase tracking-wider mb-2 ${
-                      timerState === 'running'
+                      timerState === 'prep'
+                        ? 'text-amber-700'
+                        : timerState === 'running'
                         ? timerRemaining > 30
                           ? 'text-emerald-700'
                           : 'text-amber-700'
@@ -1479,7 +1514,9 @@ export function WorkbookClient() {
                         : 'text-light-on-surface-variant'
                     }`}
                   >
-                    {timerState === 'running'
+                    {timerState === 'prep'
+                      ? 'LLAMADA A LA LÍNEA · PREPÁRATE (ÁMBAR)'
+                      : timerState === 'running'
                       ? timerRemaining > 30
                         ? '¡TIRO AUTORIZADO! (VERDE)'
                         : '¡ÚLTIMOS 30 SEGUNDOS! (ÁMBAR)'
@@ -1499,14 +1536,14 @@ export function WorkbookClient() {
                       className={`w-8 h-8 rounded-full border-2 border-black/20 bg-red-600 ${
                         timerState === 'emergency'
                           ? 'shadow-lg animate-ping'
-                          : timerState === 'running'
+                          : timerState === 'running' || timerState === 'prep'
                           ? 'opacity-25'
                           : 'shadow-md'
                       }`}
                     />
                     <div
                       className={`w-8 h-8 rounded-full border-2 border-black/20 bg-amber-400 ${
-                        timerState === 'running' && timerRemaining <= 30
+                        timerState === 'prep' || (timerState === 'running' && timerRemaining <= 30)
                           ? 'shadow-lg animate-pulse'
                           : 'opacity-25'
                       }`}
@@ -1519,8 +1556,8 @@ export function WorkbookClient() {
                   </div>
 
                   <p className="font-body text-body-sm text-light-on-surface-variant max-w-md">
-                    Pulsa «Iniciar serie» para escuchar los 2 pitidos de llamada a línea y comenzar la
-                    cuenta atrás.
+                    Pulsa «Iniciar serie» para escuchar los 2 pitidos de llamada a línea, esperar 10
+                    segundos en ámbar y comenzar la cuenta atrás tras el pitido de inicio.
                   </p>
                 </div>
 
@@ -1529,7 +1566,8 @@ export function WorkbookClient() {
                     <button
                       type="button"
                       onClick={startTimer}
-                      className="px-6 py-2.5 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md font-semibold hover:bg-light-primary-container transition-colors flex items-center gap-1.5 cursor-pointer"
+                      disabled={timerState === 'running' || timerState === 'prep'}
+                      className="px-6 py-2.5 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md font-semibold hover:bg-light-primary-container transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <span className="material-symbols-outlined text-title-sm">play_arrow</span>
                       <span>Iniciar serie</span>

@@ -36,7 +36,7 @@ Todo lo que anotes en el Cuaderno de Tiro se procesa de forma 100 % privada en t
 * **Pestaña 3 · Herramientas de Galería:**
   * **Calculadora de Spine:** Obtén el rango recomendado según tu tipo de arco, potencia real, longitud de tubo y peso de punta.
   * **Conversor de Medidas:** Convierte al instante libras ↔ kilos, pulgadas ↔ centímetros y *grains* ↔ gramos.
-  * **Semáforo con Silbatos Oficiales:** Temporizador de 120 s, 240 s o 20 s con luces reglamentarias y pitidos de juez (2 pitidos llamada a línea, 1 inicio de tiro, 3 fin de tanda y 4 parada de emergencia).
+  * **Semáforo con Silbatos Oficiales:** Temporizador de 120 s, 240 s o 20 s con luces reglamentarias y pitidos de juez (2 pitidos llamada a línea con 10 s de espera en ámbar, 1 pitido inicio de tiro, 3 fin de tanda y 4 parada de emergencia).
 * **Pestaña 4 · Mi Historial:** Recarga en el formulario cualquier entrenamiento guardado anteriormente o exporta todo tu historial a CSV.
 
 
