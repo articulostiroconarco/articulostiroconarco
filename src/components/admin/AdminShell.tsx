@@ -83,6 +83,7 @@ export function AdminShell({ userEmail, children }: Props) {
                 </Link>
               );
             })}
+            <ManualModalButton variant="admin-nav" manualType="monitor" />
           </div>
         </nav>
       </header>

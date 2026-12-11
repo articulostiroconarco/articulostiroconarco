@@ -7,7 +7,7 @@ export function ManualModalButton({
   variant = 'header',
   manualType = 'usuario',
 }: {
-  variant?: 'header' | 'footer';
+  variant?: 'header' | 'footer' | 'admin-nav';
   manualType?: 'usuario' | 'monitor';
 }) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -72,6 +72,16 @@ export function ManualModalButton({
         >
           <span className="material-symbols-outlined text-sm text-gold-accent">help</span>
           <span>Manual</span>
+        </button>
+      ) : variant === 'admin-nav' ? (
+        <button
+          type="button"
+          onClick={openModal}
+          className="inline-flex items-center gap-2 px-3 py-2 rounded text-sm font-semibold bg-gold-accent hover:bg-gold-accent/90 text-white transition-colors whitespace-nowrap shadow-sm cursor-pointer"
+          title="Abrir Manual del Monitor en pantalla"
+        >
+          <span className="material-symbols-outlined text-base">menu_book</span>
+          <span>{labelText}</span>
         </button>
       ) : (
         <button
