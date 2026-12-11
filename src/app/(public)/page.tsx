@@ -205,7 +205,7 @@ export default async function HomePage() {
                   <li className="flex items-start gap-2">
                     <span className="material-symbols-outlined text-gold-accent shrink-0">tune</span>
                     <span>
-                      <strong>Puesta a punto de equipo:</strong> Fístula, tiller, botón Berger y bare shaft
+                      <strong>Puesta a punto de equipo:</strong> Fistmelle, tiller, botón Berger y bare shaft
                       tuning.
                     </span>
                   </li>
