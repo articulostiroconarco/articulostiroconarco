@@ -293,9 +293,6 @@ export function PublicFooter({
           </div>
 
           <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-white/60 font-body text-body-sm">
-            <span>
-              &copy; {year} Artículos Tiro con Arco. Todos los derechos reservados. Diseñado por DCM
-            </span>
             <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-white/50">
               <ManualModalButton variant="footer" />
               <span>•</span>
@@ -306,8 +303,10 @@ export function PublicFooter({
                 <span className="material-symbols-outlined text-xs">lock</span>
                 <span>Acceso Monitor</span>
               </Link>
-
             </div>
+            <span className="text-center sm:text-right">
+              &copy; {year} Artículos Tiro con Arco. Todos los derechos reservados. Diseñado por DCM
+            </span>
           </div>
         </div>
       </footer>
