@@ -7,7 +7,7 @@ Guía rápida de navegación del archivo técnico editorial y la suite interacti
 ## 1. Navegación Principal
 
 Desde la barra superior fija puedes acceder en cualquier momento a:
-* **Artículos:** Directorio temático completo organizado por capítulos en números romanos (`I` a `V`), con buscador reactivo y filtro por niveles.
+* **Artículos:** Directorio temático completo con selector de vista en dos pestañas (*«Todos los Artículos»* ordenados por nº de tema y *«Artículos por categorías»* organizados por capítulos en números romanos), además de buscador reactivo en vivo.
 * **Cuaderno de tiro:** Suite gratuita de herramientas de pista (diana interactiva, fichas y plantillas PDF, exportación CSV, calculadora de *spine*, conversor físico, semáforo con silbatos e historial privado).
 * **El instructor:** Trayectoria docente y metodología técnica de Damiá Juan Ramis (Entrenador Nacional RFETA).
 * **Contacto / Asesoría:** Formulario directo para consultas técnicas, puesta a punto o sesiones presenciales y en vídeo.
@@ -18,8 +18,8 @@ Desde la barra superior fija puedes acceder en cualquier momento a:
 
 ## 2. Catálogo, Búsqueda y Lectura de Monografías
 
-1. **Filtrado instantáneo:** En la portada puedes combinar los botones de nivel (*Todos*, *Iniciación*, *Intermedio*, *Avanzado*) con el cuadro de búsqueda rápida por conceptos (`escápula`, `clicker`, `spine`, `tiller`...).
-2. **Vista rápida:** Pulsa el icono del ojo en cualquier artículo para abrir su resumen en ventana modal y, si lo deseas, saltar directamente al formulario con el título del artículo ya preparado.
+1. **Dos modos de lectura del índice:** En la portada puedes alternar entre **Todos los Artículos** (listado completo ordenado por nº de tema) y **Artículos por categorías** (directorio agrupado por bloques temáticos).
+2. **Búsqueda instantánea:** Utiliza el cuadro de búsqueda rápida para filtrar en tiempo real por nº de tema, título, categoría o concepto (`escápula`, `clicker`, `spine`, `tiller`...).
 3. **Lectura completa (`/articulo/...`):** Incluye barra superior dorada de progreso de lectura, visor integrado de Google Drive con descarga directa en PDF y sugerencias para continuar en la misma categoría.
 
 ---

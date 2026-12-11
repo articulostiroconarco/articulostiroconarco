@@ -47,12 +47,19 @@ export function HomeCatalogClient({ categories, articles }: Props) {
   return (
     <>
       {/* Pestañas de selección de vista antes de la sección portfolio */}
-      <div className="border-t border-light-outline-variant bg-light-surface-container-low">
-        <div className="max-w-[1200px] mx-auto px-6 md:px-12">
+      <div className="border-t border-light-outline-variant bg-light-surface-container-low py-8 md:py-10">
+        <div className="max-w-[1200px] mx-auto px-6 md:px-12 flex flex-col gap-4">
+          <div className="flex items-center gap-3">
+            <span className="h-px w-8 bg-gold-accent" />
+            <span className="font-mono text-mono-sm uppercase tracking-widest text-light-secondary font-bold">
+              Modo de lectura del índice
+            </span>
+          </div>
+
           <div
             role="tablist"
             aria-label="Modo de visualización del catálogo de artículos"
-            className="flex flex-wrap items-center gap-2 sm:gap-3 pt-6 pb-0"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-4"
           >
             <button
               type="button"
@@ -61,18 +68,45 @@ export function HomeCatalogClient({ categories, articles }: Props) {
               aria-selected={activeTab === 'all'}
               aria-controls="todos-articulos"
               onClick={() => setActiveTab('all')}
-              className={`inline-flex items-center gap-2 px-5 py-3 rounded-t-sm border border-b-0 font-label text-label-lg transition-colors cursor-pointer ${
+              className={`group relative flex items-center justify-between gap-4 p-5 rounded-sm border-2 text-left transition-all duration-200 cursor-pointer ${
                 activeTab === 'all'
-                  ? 'bg-light-surface text-light-primary border-light-outline-variant font-semibold relative -mb-px z-10'
-                  : 'bg-transparent text-light-on-surface-variant border-transparent hover:text-light-primary hover:bg-light-surface/50'
+                  ? 'bg-light-primary text-white border-light-primary shadow-lg ring-2 ring-gold-accent/50'
+                  : 'bg-light-surface text-light-on-surface border-light-outline-variant hover:border-light-primary hover:shadow-md'
               }`}
             >
-              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                format_list_numbered
-              </span>
-              <span>Todos los Artículos</span>
-              <span className="font-mono text-mono-sm text-light-secondary tabular-nums">
-                ({totalArticlesCount})
+              <div className="flex items-center gap-4">
+                <div
+                  className={`w-12 h-12 rounded-sm flex items-center justify-center shrink-0 transition-colors ${
+                    activeTab === 'all'
+                      ? 'bg-gold-accent text-light-on-surface'
+                      : 'bg-light-surface-container text-light-primary group-hover:bg-light-primary group-hover:text-white'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">
+                    format_list_numbered
+                  </span>
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <span className="font-headline text-title-lg font-bold tracking-tight">
+                    Todos los Artículos
+                  </span>
+                  <span
+                    className={`font-body text-body-sm ${
+                      activeTab === 'all' ? 'text-gold-tint' : 'text-light-on-surface-variant'
+                    }`}
+                  >
+                    Listado completo ordenado por nº de tema
+                  </span>
+                </div>
+              </div>
+              <span
+                className={`font-mono text-mono-sm font-bold px-3 py-1 rounded-sm shrink-0 tabular-nums ${
+                  activeTab === 'all'
+                    ? 'bg-white/15 text-gold-tint border border-white/20'
+                    : 'bg-light-surface-container text-light-secondary'
+                }`}
+              >
+                {totalArticlesCount}
               </span>
             </button>
 
@@ -83,18 +117,45 @@ export function HomeCatalogClient({ categories, articles }: Props) {
               aria-selected={activeTab === 'categories'}
               aria-controls="portfolio"
               onClick={() => setActiveTab('categories')}
-              className={`inline-flex items-center gap-2 px-5 py-3 rounded-t-sm border border-b-0 font-label text-label-lg transition-colors cursor-pointer ${
+              className={`group relative flex items-center justify-between gap-4 p-5 rounded-sm border-2 text-left transition-all duration-200 cursor-pointer ${
                 activeTab === 'categories'
-                  ? 'bg-light-surface text-light-primary border-light-outline-variant font-semibold relative -mb-px z-10'
-                  : 'bg-transparent text-light-on-surface-variant border-transparent hover:text-light-primary hover:bg-light-surface/50'
+                  ? 'bg-light-primary text-white border-light-primary shadow-lg ring-2 ring-gold-accent/50'
+                  : 'bg-light-surface text-light-on-surface border-light-outline-variant hover:border-light-primary hover:shadow-md'
               }`}
             >
-              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                category
-              </span>
-              <span>Artículos por categorías</span>
-              <span className="font-mono text-mono-sm text-light-secondary tabular-nums">
-                ({categories.length})
+              <div className="flex items-center gap-4">
+                <div
+                  className={`w-12 h-12 rounded-sm flex items-center justify-center shrink-0 transition-colors ${
+                    activeTab === 'categories'
+                      ? 'bg-gold-accent text-light-on-surface'
+                      : 'bg-light-surface-container text-light-primary group-hover:bg-light-primary group-hover:text-white'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">
+                    category
+                  </span>
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <span className="font-headline text-title-lg font-bold tracking-tight">
+                    Artículos por categorías
+                  </span>
+                  <span
+                    className={`font-body text-body-sm ${
+                      activeTab === 'categories' ? 'text-gold-tint' : 'text-light-on-surface-variant'
+                    }`}
+                  >
+                    Organizados en {categories.length} bloques temáticos
+                  </span>
+                </div>
+              </div>
+              <span
+                className={`font-mono text-mono-sm font-bold px-3 py-1 rounded-sm shrink-0 tabular-nums ${
+                  activeTab === 'categories'
+                    ? 'bg-white/15 text-gold-tint border border-white/20'
+                    : 'bg-light-surface-container text-light-secondary'
+                }`}
+              >
+                {categories.length}
               </span>
             </button>
           </div>

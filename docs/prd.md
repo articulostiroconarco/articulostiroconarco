@@ -29,9 +29,9 @@ Esta versión 2.0 evoluciona la plataforma hacia una arquitectura **100 % Cloud-
 ## 3. Requisitos Funcionales del Sistema
 
 ### Módulo 1: Directorio y Catálogo General (`/` y `/articulos`)
-* **RF-01.1:** Buscador reactivo en cliente por palabras clave en título, subtítulo y resumen sin recargar la página.
-* **RF-01.2:** Filtros dinámicos por nivel (*Todos*, *Iniciación*, *Intermedio*, *Avanzado*) y agrupación editorial por categorías con numeración romana (`I..X`).
-* **RF-01.3:** Tarjeta destacada en el Hero principal y vista rápida en **modal estricto** con acceso directo a consulta pre-rellenada.
+* **RF-01.1:** Buscador reactivo en cliente por palabras clave en título, subtítulo, resumen, categoría y nº de tema sin recargar la página.
+* **RF-01.2:** Selector de vista en dos pestañas sobre el catálogo principal: **Todos los Artículos** (listado completo ordenado correlativamente por `num_tema`) y **Artículos por categorías** (agrupación editorial por categorías con numeración romana `I..X`).
+* **RF-01.3:** Tarjeta destacada en el Hero principal con acceso directo a la monografía destacada.
 * **RF-01.4:** Acceso visible en cabecera y pie al **Manual de Usuario** integrado en pantalla.
 
 ### Módulo 2: Lector de Artículos Técnicos (`/articulo/[slug]`)
