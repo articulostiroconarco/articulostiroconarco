@@ -74,11 +74,10 @@ export function PublicHeader() {
           </a>
           <Link
             href="/cuaderno-tiro"
-            className={`font-label text-label-lg transition-colors flex items-center gap-1 ${
-              isCuaderno
+            className={`font-label text-label-lg transition-colors flex items-center gap-1 ${isCuaderno
                 ? 'text-light-primary font-bold'
                 : 'text-light-on-surface-variant hover:text-light-primary'
-            }`}
+              }`}
           >
             <span className="material-symbols-outlined text-sm text-gold-accent">menu_book</span>
             <span>Cuaderno de tiro</span>
@@ -307,8 +306,7 @@ export function PublicFooter({
                 <span className="material-symbols-outlined text-xs">lock</span>
                 <span>Acceso Monitor</span>
               </Link>
-              <span>•</span>
-              <span>Next.js · Supabase</span>
+
             </div>
           </div>
         </div>
