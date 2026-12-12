@@ -32,7 +32,7 @@ Esta versión 2.0 evoluciona la plataforma hacia una arquitectura **100 % Cloud-
 * **RF-01.1:** Buscador reactivo en cliente por palabras clave en título, subtítulo, resumen, categoría y nº de tema sin recargar la página.
 * **RF-01.2:** Selector de vista en dos pestañas sobre el catálogo principal: **Todos los Artículos** (listado completo ordenado correlativamente por `num_tema`) y **Artículos por categorías** (agrupación editorial por categorías con numeración romana `I..X`).
 * **RF-01.3:** Tarjeta destacada en el Hero principal con acceso directo a la monografía destacada.
-* **RF-01.4:** Acceso visible en cabecera y pie al **Manual de Usuario** integrado en pantalla.
+* **RF-01.4:** Acceso visible en cabecera y pie al **Manual de Usuario** integrado en pantalla, siguiendo la navegación principal: *Artículos*, *El instructor*, *Contacto*, *Cuaderno de tiro*, *Manual* y *Asesoría*.
 * **RF-01.5:** Bloque opcional de **Introducción en Portada** (`home_intro_activo`, `home_intro_titulo`, `home_intro_texto`) visible antes del catálogo cuando está activado en `/admin/configuracion`.
 
 ### Módulo 2: Lector de Artículos Técnicos (`/articulo/[slug]`)

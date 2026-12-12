@@ -8,9 +8,9 @@ Guía rápida de navegación del archivo técnico editorial y la suite interacti
 
 Desde la barra superior fija puedes acceder en cualquier momento a:
 * **Artículos:** Directorio temático completo con selector de vista en dos pestañas (*«Todos los Artículos»* ordenados por nº de tema y *«Artículos por categorías»* organizados por capítulos en números romanos), además de buscador reactivo en vivo.
-* **Cuaderno de tiro:** Suite gratuita de herramientas de pista (diana interactiva, fichas y plantillas PDF, exportación CSV, calculadora de *spine*, conversor físico, semáforo con silbatos e historial privado).
 * **El instructor:** Trayectoria docente y metodología técnica de Damiá Juan Ramis (Entrenador Nacional RFETA).
 * **Contacto / Asesoría:** Formulario directo para consultas técnicas, puesta a punto o sesiones presenciales y en vídeo.
+* **Cuaderno de tiro:** Suite gratuita de herramientas de pista (diana interactiva, fichas y plantillas PDF, exportación CSV, calculadora de *spine*, conversor físico, semáforo con silbatos e historial privado).
 * **Manual:** Abre esta guía en pantalla dentro de una ventana de consulta sin salir de la página en la que estés.
 * **Botón Flotante de WhatsApp:** Esquina inferior derecha para abrir conversación directa en WhatsApp con un clic.
 

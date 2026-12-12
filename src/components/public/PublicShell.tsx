@@ -72,16 +72,6 @@ export function PublicHeader() {
           >
             Artículos
           </a>
-          <Link
-            href="/cuaderno-tiro"
-            className={`font-label text-label-lg transition-colors flex items-center gap-1 ${isCuaderno
-              ? 'text-light-primary font-bold'
-              : 'text-light-on-surface-variant hover:text-light-primary'
-              }`}
-          >
-            <span className="material-symbols-outlined text-sm text-gold-accent">menu_book</span>
-            <span>Cuaderno de tiro</span>
-          </Link>
           <a
             href={monitorHref}
             className="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors"
@@ -94,6 +84,16 @@ export function PublicHeader() {
           >
             Contacto
           </a>
+          <Link
+            href="/cuaderno-tiro"
+            className={`font-label text-label-lg transition-colors flex items-center gap-1 ${isCuaderno
+              ? 'text-light-primary font-bold'
+              : 'text-light-on-surface-variant hover:text-light-primary'
+              }`}
+          >
+            <span className="material-symbols-outlined text-sm text-gold-accent">menu_book</span>
+            <span>Cuaderno de tiro</span>
+          </Link>
           <ManualModalButton variant="header" />
           <a
             href={contactHref}
@@ -132,14 +132,6 @@ export function PublicHeader() {
             >
               Artículos
             </a>
-            <Link
-              href="/cuaderno-tiro"
-              onClick={() => setMobileOpen(false)}
-              className="font-body text-title-md text-light-primary font-semibold py-1 flex items-center gap-2"
-            >
-              <span className="material-symbols-outlined text-gold-accent">menu_book</span>
-              <span>Cuaderno de tiro</span>
-            </Link>
             <a
               href={monitorHref}
               onClick={() => setMobileOpen(false)}
@@ -154,6 +146,14 @@ export function PublicHeader() {
             >
               Contacto
             </a>
+            <Link
+              href="/cuaderno-tiro"
+              onClick={() => setMobileOpen(false)}
+              className="font-body text-title-md text-light-primary font-semibold py-1 flex items-center gap-2"
+            >
+              <span className="material-symbols-outlined text-gold-accent">menu_book</span>
+              <span>Cuaderno de tiro</span>
+            </Link>
             <div className="py-1">
               <ManualModalButton variant="header" />
             </div>
@@ -258,14 +258,6 @@ export function PublicFooter({
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/cuaderno-tiro"
-                    className="text-gold-accent hover:text-white transition-colors font-semibold flex items-center gap-1"
-                  >
-                    <span className="material-symbols-outlined text-xs">menu_book</span> Cuaderno de tiro
-                  </Link>
-                </li>
-                <li>
                   <Link href="/#monitor" className="hover:text-white transition-colors">
                     El instructor
                   </Link>
@@ -273,6 +265,14 @@ export function PublicFooter({
                 <li>
                   <Link href="/#contact" className="hover:text-white transition-colors">
                     Contacto técnico
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/cuaderno-tiro"
+                    className="text-gold-accent hover:text-white transition-colors font-semibold flex items-center gap-1"
+                  >
+                    <span className="material-symbols-outlined text-xs">menu_book</span> Cuaderno de tiro
                   </Link>
                 </li>
               </ul>
