@@ -75,8 +75,8 @@ export function PublicHeader() {
           <Link
             href="/cuaderno-tiro"
             className={`font-label text-label-lg transition-colors flex items-center gap-1 ${isCuaderno
-                ? 'text-light-primary font-bold'
-                : 'text-light-on-surface-variant hover:text-light-primary'
+              ? 'text-light-primary font-bold'
+              : 'text-light-on-surface-variant hover:text-light-primary'
               }`}
           >
             <span className="material-symbols-outlined text-sm text-gold-accent">menu_book</span>
@@ -287,7 +287,7 @@ export function PublicFooter({
               </p>
               <div className="flex items-center gap-2 text-white/90 font-mono text-mono-sm mt-1">
                 <span className="material-symbols-outlined text-gold-accent">mail</span>
-                <span>asesoria@tiroconarco.es</span>
+                <a href="mailto:articulostiroconarco@gmail.com">articulostiroconarco@gmail.com</a>
               </div>
             </div>
           </div>
