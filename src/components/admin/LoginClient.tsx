@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -48,9 +49,14 @@ export function LoginClient({ csrfToken }: { csrfToken: string }) {
     <div className="min-h-screen flex items-center justify-center p-4 bg-light-background font-body text-light-on-surface">
       <div className="w-full max-w-md bg-white rounded-lg shadow-sm border border-light-outline-variant/60 overflow-hidden">
         <div className="bg-light-primary text-white p-6 text-center">
-          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-light-primary-container border border-white/20 flex items-center justify-center">
-            <span className="material-symbols-outlined text-gold-accent text-2xl">sports_score</span>
-          </div>
+          <Image
+            src="/assets/img/logo-emblem.png"
+            alt="Logo Damiá Juan Ramis — Tiro con Arco"
+            width={64}
+            height={64}
+            priority
+            className="mx-auto mb-3 rounded-full object-contain bg-white p-0.5 shadow-sm"
+          />
           <h1 className="font-display text-2xl font-bold tracking-tight uppercase">
             Panel de Control
           </h1>

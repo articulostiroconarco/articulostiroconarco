@@ -204,6 +204,22 @@ export default async function HomePage() {
                   </span>
                 </div>
               </div>
+
+              <div className="pt-4 border-t border-light-outline-variant flex items-center gap-5">
+                <div className="shrink-0 bg-white border border-light-outline-variant rounded-sm p-2.5 shadow-xs">
+                  <Image
+                    src="/assets/img/logo-full.png"
+                    alt="Sello oficial Damiá Juan Ramis — Tiro con Arco"
+                    width={140}
+                    height={112}
+                    className="h-auto w-[120px] sm:w-[140px] object-contain"
+                  />
+                </div>
+                <p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                  Sello editorial del archivo técnico. Cada guía y ficha práctica está revisada desde la
+                  experiencia directa en pista y galería.
+                </p>
+              </div>
             </div>
           </div>
         </div>

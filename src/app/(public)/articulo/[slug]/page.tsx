@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ReadingProgressBar } from '@/components/public/ReadingProgressBar';
@@ -59,6 +60,30 @@ export default async function ArticleShowPage({ params }: Props) {
               </span>
               <span>Volver al índice general</span>
             </Link>
+          </div>
+
+          {/* Cabecera exclusiva para impresión */}
+          <div className="hidden print:flex items-center justify-between border-b-2 border-light-primary pb-4 mb-6">
+            <div className="flex items-center gap-3">
+              <Image
+                src="/assets/img/logo-emblem.png"
+                alt="Logo Damiá Juan Ramis — Tiro con Arco"
+                width={44}
+                height={44}
+                className="rounded-full object-contain"
+              />
+              <div>
+                <p className="font-headline text-title-lg text-light-primary uppercase tracking-tight">
+                  Artículos de Tiro con Arco
+                </p>
+                <p className="font-mono text-mono-sm text-light-secondary font-semibold">
+                  Damiá Juan Ramis · Archivo Técnico Editorial
+                </p>
+              </div>
+            </div>
+            <span className="font-mono text-mono-sm text-light-on-surface-variant">
+              Documento de consulta
+            </span>
           </div>
 
           {/* Cabecera editorial */}

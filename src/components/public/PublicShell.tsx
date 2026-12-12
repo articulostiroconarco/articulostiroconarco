@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
@@ -27,38 +28,14 @@ export function PublicHeader() {
           href="/"
           className="flex items-center gap-3 text-light-on-surface hover:text-light-primary transition-colors"
         >
-          <svg
-            width="26"
-            height="26"
-            viewBox="0 0 28 28"
-            fill="none"
-            aria-hidden="true"
-            className="shrink-0 text-light-primary"
-          >
-            <path
-              d="M6 22C11.5 16.5 11.5 11.5 6 6"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-            <line x1="6" y1="6" x2="6" y2="22" stroke="#D98218" strokeWidth="1.4" />
-            <line
-              x1="4"
-              y1="14"
-              x2="23"
-              y2="14"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-            <path
-              d="M19.5 10.5L23.5 14L19.5 17.5"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <Image
+            src="/assets/img/logo-emblem.png"
+            alt="Logo Damiá Juan Ramis — Tiro con Arco"
+            width={40}
+            height={40}
+            priority
+            className="shrink-0 rounded-full object-contain"
+          />
           <span className="font-headline text-headline-sm tracking-tight text-light-on-surface whitespace-nowrap">
             Artículos Tiro con Arco
           </span>
@@ -187,38 +164,13 @@ export function PublicFooter({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
             <div className="md:col-span-4 flex flex-col gap-4">
               <div className="flex items-center gap-3">
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 28 28"
-                  fill="none"
-                  aria-hidden="true"
-                  className="shrink-0 text-white"
-                >
-                  <path
-                    d="M6 22C11.5 16.5 11.5 11.5 6 6"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                  <line x1="6" y1="6" x2="6" y2="22" stroke="#D98218" strokeWidth="1.4" />
-                  <line
-                    x1="4"
-                    y1="14"
-                    x2="23"
-                    y2="14"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M19.5 10.5L23.5 14L19.5 17.5"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <Image
+                  src="/assets/img/logo-emblem.png"
+                  alt="Logo Damiá Juan Ramis — Tiro con Arco"
+                  width={36}
+                  height={36}
+                  className="shrink-0 rounded-full object-contain bg-white p-0.5"
+                />
                 <span className="font-headline text-headline-sm text-white tracking-tight">
                   Artículos Tiro con Arco
                 </span>

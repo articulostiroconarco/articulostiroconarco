@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ManualModalButton } from '@/components/public/ManualModal';
@@ -29,7 +30,13 @@ export function AdminShell({ userEmail, children }: Props) {
               href="/admin"
               className="flex items-center gap-2 text-white hover:text-gold-accent transition-colors"
             >
-              <span className="material-symbols-outlined text-gold-accent text-2xl">sports_score</span>
+              <Image
+                src="/assets/img/logo-emblem.png"
+                alt="Logo Damiá Juan Ramis"
+                width={32}
+                height={32}
+                className="shrink-0 rounded-full object-contain bg-white p-0.5"
+              />
               <span className="font-display text-xl tracking-tight font-bold uppercase">
                 Gestión Técnica
               </span>
