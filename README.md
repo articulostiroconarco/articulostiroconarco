@@ -24,11 +24,11 @@ Portal web técnico, archivo editorial especializado y suite interactiva de camp
    * SEO dinámico por monografía y categoría (`generateMetadata`, `OpenGraph`), más `sitemap.xml` y `robots.txt` automáticos.
 
 4. **Funcionalidades Completas del Portal:**
-   * **Catálogo Editorial (`/` y `/articulos`):** Hero cinemático, monografía destacada, selector en dos pestañas (*«Todos los Artículos»* ordenados por nº de tema y *«Artículos por categorías»* con numeración romana), buscador reactivo en vivo, bloque del instructor (`#monitor`), formulario de asesoría (`#contact` con soporte opcional de avisos por correo vía **Resend API**), Manual de Usuario integrado en pantalla y botón flotante de WhatsApp.
+   * **Catálogo Editorial (`/` y `/articulos`):** Hero cinemático, monografía destacada, bloque opcional de **Introducción en portada** editable desde `/admin/configuracion`, selector en dos pestañas (*«Todos los Artículos»* ordenados por nº de tema y *«Artículos por categorías»* con numeración romana), buscador reactivo en vivo, bloque del instructor (`#monitor`), formulario de asesoría (`#contact` con soporte opcional de avisos por correo vía **Resend API**), Manual de Usuario integrado en pantalla y botón flotante de WhatsApp.
    * **Lectura Técnica (`/articulo/[slug]`):** Barra de progreso de lectura superior, visor integrado de Google Drive (`/preview`) con descarga directa (o ficha editorial en línea si no adjunta documento) y lecturas relacionadas.
    * **Categorías (`/categoria/[slug]`):** Buscador interno, filtrado por nivel y continuidad editorial entre capítulos.
    * **Cuaderno de Tiro (`/cuaderno-tiro`):** Diana interactiva World Archery SVG (*plotter* táctil X, 10..1 y Miss), generación de informes y 3 plantillas A4 en PDF, exportación CSV (UTF-8 con BOM), calculadora de *spine*, conversor físico normalizado, semáforo reglamentario con silbatos `Web Audio API` e historial privado en `localStorage`.
-   * **Panel del Monitor (`/admin`):** Dashboard de métricas en vivo, CRUD completo de categorías y artículos con tablas ordenables/paginadas y modales estrictos, buzón de consultas con respuesta en 1 clic por WhatsApp o email, y configuración en tiempo real de WhatsApp y correo receptor.
+   * **Panel del Monitor (`/admin`):** Dashboard de métricas en vivo, CRUD completo de categorías y artículos (con `num_tema` único desde `0`, tablas ordenables/paginadas y modales estrictos), buzón de consultas con respuesta en 1 clic por WhatsApp o email, configuración en tiempo real de la introducción en portada, WhatsApp y correo receptor, y **Manual del Monitor** integrado en pantalla.
 
 ---
 
@@ -38,7 +38,7 @@ Portal web técnico, archivo editorial especializado y suite interactiva de camp
 DamiaVercel/
 ├── docs/                          # Documentación técnica sincronizada (prd.md, erd.md, manual_usuario.md, manual_monitor.md)
 ├── public/assets/img/             # Imágenes base optimizadas por next/image (hero.jpg, instructor.jpg)
-├── supabase/migrations/           # Migración SQL de índices y políticas RLS seguras
+├── supabase/migrations/           # Migraciones SQL de RLS, índices y columna num_tema (>= 0)
 ├── src/
 │   ├── app/
 │   │   ├── (public)/              # Rutas públicas (/, /articulos, /articulo/[slug], /categoria/[slug], /cuaderno-tiro)

@@ -18,9 +18,9 @@ Desde la barra superior fija puedes acceder en cualquier momento a:
 
 ## 2. Catálogo, Búsqueda y Lectura de Monografías
 
-1. **Dos modos de lectura del índice:** En la portada puedes alternar entre **Todos los Artículos** (listado completo ordenado por nº de tema) y **Artículos por categorías** (directorio agrupado por bloques temáticos).
-2. **Búsqueda instantánea:** Utiliza el cuadro de búsqueda rápida para filtrar en tiempo real por nº de tema, título, categoría o concepto (`escápula`, `clicker`, `spine`, `tiller`...).
-3. **Lectura completa (`/articulo/...`):** Incluye barra superior dorada de progreso de lectura, visor integrado de Google Drive con descarga directa en PDF y sugerencias para continuar en la misma categoría.
+1. **Dos modos de lectura del índice:** En la portada puedes alternar entre **Todos los Artículos** (listado completo ordenado correlativamente por nº de tema, desde el tema `0` en adelante) y **Artículos por categorías** (directorio agrupado por bloques temáticos). La pestaña elegida se recuerda durante tu sesión.
+2. **Búsqueda instantánea:** Utiliza el cuadro de búsqueda rápida para filtrar en tiempo real por nº de tema, título, subtítulo, resumen o categoría (`escápula`, `clicker`, `spine`, `tiller`...).
+3. **Lectura completa (`/articulo/...`):** Incluye barra superior dorada de progreso de lectura, visor integrado de Google Drive con descarga directa en PDF (o ficha editorial en línea si el artículo no adjunta documento externo) y sugerencias para continuar en la misma categoría.
 
 ---
 

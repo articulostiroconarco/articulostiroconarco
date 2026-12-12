@@ -23,7 +23,7 @@ Este documento establece las **reglas técnicas obligatorias** para operar sobre
    * Notificaciones *toast* reactivas (prohibido usar `alert()` o `confirm()` nativos del navegador).
    * **Modales estrictos** en toda la aplicación: jamás se cierran haciendo clic en el fondo oscuro ni pulsando la tecla `Escape`; solo mediante botones explícitos (`Cancelar`, `Cerrar` o `×`).
    * Tablas del panel `/admin` con ordenación en encabezados y paginación ligera sin librerías pesadas.
-   * Acceso visible en cabecera y pie para consultar `docs/manual_usuario.md` directamente en pantalla.
+   * Acceso visible en cabecera y pie para consultar `docs/manual_usuario.md` en la web pública y `docs/manual_monitor.md` en `/admin` directamente en pantalla.
 
 ---
 
@@ -40,6 +40,7 @@ Este documento establece las **reglas técnicas obligatorias** para operar sobre
   * Potencia: $1\text{ lb} = 0.45359237\text{ kg}$ $\longleftrightarrow$ $1\text{ kg} = 2.20462262\text{ lbs}$.
   * Longitud: $1\text{ in} = 2.54\text{ cm}$ $\longleftrightarrow$ $1\text{ cm} = 0.393700787\text{ in}$.
   * Masa: $1\text{ grain} = 0.06479891\text{ g}$ $\longleftrightarrow$ $1\text{ g} = 15.4323584\text{ grains}$.
+* **Numeración de Temas (`articulos.num_tema`):** Campo entero obligatorio y único (`num_tema >= 0`), permitiendo `0` para el tema introductorio (`TEMA 0. INTRODUCCIÓN`).
 * **Formato WhatsApp:** Número normalizado en formato internacional E.164 sin signos ni espacios (ej. `34600000000`) para enlaces `https://wa.me/<telefono>?text=<mensaje_codificado>`.
 
 ---

@@ -1,8 +1,8 @@
 # ERD — Diagrama Entidad-Relación y Modelo de Datos (Supabase Cloud)
 ## Artículos de Tiro con Arco (`DamiaVercel`)
 
-* **Versión:** 2.0.0
-* **Fecha:** 27 de noviembre de 2026
+* **Versión:** 2.1.0
+* **Fecha:** 12 de diciembre de 2026
 * **Motor único de base de datos:** Supabase (PostgreSQL 17 + PostgREST + Supabase Auth + RLS)
 * **Persistencia privada del tirador:** `localStorage` en navegador (`archery_sessions_history`)
 * **Ubicación en el repositorio:** `docs/erd.md`
@@ -30,6 +30,7 @@ erDiagram
     ARTICULOS {
         text id PK "Ej: art-slug-xxxx"
         text categoria_id FK "Ref: categorias.id"
+        int4 num_tema UK "Nº de Tema único (>= 0)"
         text titulo "Titular de la monografía"
         text subtitulo "Bajada técnica"
         text resumen "Extracto y cuerpo resumen"
@@ -55,7 +56,7 @@ erDiagram
     }
 
     CONFIGURACION_WEB {
-        text clave PK "whatsapp_telefono, whatsapp_mensaje, whatsapp_tooltip, notificacion_email"
+        text clave PK "whatsapp_*, notificacion_email, home_intro_*"
         text valor "Valor activo del parámetro"
         text descripcion "Explicación administrativa"
         timestamptz updated_at
@@ -80,12 +81,15 @@ Todas las tablas del esquema `public` tienen **RLS habilitado** (`supabase/migra
 
 ---
 
-## 3. Índices de Rendimiento Activos en PostgreSQL
+## 3. Índices y Restricciones Activas en PostgreSQL
+
+Las migraciones en `supabase/migrations/` (`20261127_secure_rls_and_indexes.sql`, `20261211_add_num_tema_to_articulos.sql` y `20261211_allow_tema_zero.sql`) garantizan los siguientes índices y restricciones:
 
 * `categorias_pkey` (`UNIQUE btree (id)`)
 * `categorias_slug_key` (`UNIQUE btree (slug)`)
 * `idx_categorias_orden` (`btree (orden)`)
 * `articulos_pkey` (`UNIQUE btree (id)`)
+* `articulos_num_tema_unique` (`UNIQUE btree (num_tema)`) + `CHECK (num_tema >= 0)` (`articulos_num_tema_positive`)
 * `idx_articulos_categoria_id` (`btree (categoria_id)`)
 * `idx_articulos_orden` (`btree (orden)`)
 * `idx_articulos_destacado_orden` (`btree (orden) WHERE destacado = true`)
@@ -100,5 +104,5 @@ Todas las tablas del esquema `public` tienen **RLS habilitado** (`supabase/migra
 ## 4. Estrategia de Caché Serverless e Invalidación
 
 1. **Catálogo Público (`getCachedCatalog`):** Cacheado en el Data Cache de Vercel con etiqueta `'catalog'` y revalidación automática cada 120 s, además de purga instantánea (`revalidateTag('catalog')`) tras cualquier alta, edición o borrado en `/admin/articulos` o `/admin/categorias`.
-2. **Configuración de WhatsApp (`getCachedSiteConfigMap`):** Cacheada con etiqueta `'site-config'` y purgada al instante (`revalidateTag('site-config')`) al guardar en `/admin/configuracion`.
+2. **Configuración Web (`getWhatsAppConfig`, `getHomeIntroConfig`):** Cacheada con etiqueta `'site-config'` y purgada al instante (`revalidateTag('site-config')`) al guardar cambios de introducción en portada, WhatsApp o notificaciones en `/admin/configuracion`.
 3. **Cuaderno de Tiro (`localStorage`):** Persistido íntegramente en el dispositivo del arquero bajo la clave `archery_sessions_history` (hasta 50 sesiones completas con tandas e impactos SVG).

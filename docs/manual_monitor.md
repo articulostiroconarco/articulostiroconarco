@@ -18,7 +18,8 @@ Guía práctica para administrar el catálogo de categorías y artículos, atend
    * **Categorías** (`/admin/categorias`)
    * **Artículos** (`/admin/articulos`)
    * **Buzón de Consultas** (`/admin/mensajes`)
-   * **WhatsApp y Ajustes** (`/admin/configuracion`)
+   * **Configuración Web** (`/admin/configuracion`)
+   * **Manual del Monitor:** Botón dorado en la barra de navegación y en el pie del panel para abrir esta guía sin salir de tu pantalla actual.
 
 > **Nota sobre las ventanas emergentes:** Por seguridad para evitar pérdidas accidentales de datos mientras escribes, las ventanas de creación, edición, lectura o confirmación de borrado **no** se cierran al hacer clic fuera ni al pulsar la tecla `Escape`. Para cerrarlas sin guardar, pulsa siempre **Cancelar**, **Cerrar** o el botón **×**.
 
@@ -63,15 +64,15 @@ Desde aquí publicas, actualizas y organizas las monografías y documentos técn
   * Cuadro de búsqueda por título, subtítulo o resumen.
   * Filtro por **Categoría**.
   * Filtro por estado **Destacado** (todos, solo destacados o no destacados).
-  * Ordenación por columnas (*Orden*, *Título*, *Categoría*, *Destacado*) y paginación de 10 artículos por página.
+  * Ordenación por columnas (*Nº de Tema*, *Orden*, *Título*, *Categoría*, *Destacado*) y paginación de 10 artículos por página.
 * **Crear o editar un artículo:** Pulsa **Nuevo Artículo** (o el botón de edición en la fila deseada) y completa los campos:
-  * **Título** y **Categoría** a la que pertenece.
+  * **Título del Artículo** y **Categoría** a la que pertenece.
   * **Subtítulo o Frase Clave:** Resumen corto que aparece en tarjetas y listados.
   * **Resumen / Contenido Técnico:** Explicación detallada del procedimiento o contenido del artículo.
-  * **Autor**, **Fecha** y **Orden dentro de Categoría**.
+  * **Nº de Tema** *(obligatorio y único)*: Número entero mayor o igual que `0` que define el orden correlativo en la pestaña *«Todos los Artículos»* (por ejemplo, `0` para la Introducción, `1`, `2`, etc.).
+  * **Autor** y **Orden dentro de Categoría**.
   * **Enlace a Google Drive o Documento** *(opcional)*: Pega el enlace de Google Drive para que el lector pueda verlo en el visor integrado y descargarlo en PDF. Si se deja vacío, la web mostrará la ficha editorial con el texto completo en línea.
-  * **Tipo de Documento** *(opcional)*: *Sin documento*, *PDF*, *Guía*, *Documento*, *Ficha Técnica*, *Vídeo* o *Enlace Externo*.
-  * **Destacado:** Marca esta casilla si quieres resaltar el artículo como monografía destacada en la portada.
+  * **Marcar como Artículo Destacado:** Marca esta casilla si quieres resaltar el artículo como monografía destacada en la portada.
   * Pulsa **Guardar**. La web pública se actualiza automáticamente sin necesidad de pasos adicionales.
 * **Eliminar un artículo:** Pulsa el botón de borrado en la fila correspondiente y confirma en la ventana emergente.
 
@@ -92,10 +93,17 @@ Aquí llegan todas las solicitudes enviadas desde el formulario público **Conta
 
 ---
 
-## 6. WhatsApp y Ajustes (`/admin/configuracion`)
+## 6. Configuración Web (`/admin/configuracion`)
 
-Permite actualizar en tiempo real los datos de contacto sin tocar código:
+Permite actualizar en tiempo real la introducción de portada, el botón de WhatsApp y el correo receptor sin tocar código:
 
+### Bloque 1 · Texto de Introducción en Portada
+1. **Mostrar en portada:** Activa o desactiva la visibilidad del bloque de introducción antes del catálogo de artículos.
+2. **Título de introducción** *(opcional)*: Encabezado principal de la sección introductoria.
+3. **Texto de introducción:** Cuerpo editorial de bienvenida. Cada salto de línea crea un párrafo independiente en la portada.
+4. Pulsa **Guardar Introducción** para aplicar los cambios al instante.
+
+### Bloque 2 · WhatsApp y Notificaciones por Correo
 1. **Número de WhatsApp Oficial:** Escribe el número con prefijo internacional, sin espacios ni el símbolo `+` (por ejemplo, `34600000000` para España). Si introduces un número español de 9 cifras empezando por `6`, `7`, `8` o `9`, el sistema antepone `34` automáticamente en el enlace.
 2. **Texto del Globo Emergente Flotante:** Frase corta que acompaña al botón flotante de WhatsApp (al final se añade automáticamente **¡Escríbeme!**).
 3. **Mensaje de Bienvenida al abrir WhatsApp:** Texto preescrito que verá el alumno cuando pulse el botón para iniciar la conversación contigo.
@@ -109,6 +117,8 @@ Permite actualizar en tiempo real los datos de contacto sin tocar código:
 
 ## 7. Solución Rápida de Dudas Frecuentes
 
+* **El sistema no me deja guardar un artículo porque el Nº de Tema ya existe:**
+  Cada artículo debe tener un **Nº de Tema** único (desde `0` en adelante). Comprueba qué número está libre en la columna *Nº de Tema* de la tabla de artículos antes de guardar.
 * **He guardado un artículo o un cambio de WhatsApp, ¿tengo que hacer algo más para que salga en la web?**
   No. Al pulsar **Guardar**, el sistema refresca automáticamente la memoria caché de la web pública. Si tenías la portada abierta en otra pestaña, basta con recargarla.
 * **El visor de Google Drive no muestra un documento:**

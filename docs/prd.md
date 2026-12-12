@@ -1,8 +1,8 @@
 # PRD — Documento de Requisitos de Producto
 ## Artículos de Tiro con Arco (`DamiaVercel` — Edición Cloud Serverless)
 
-* **Versión:** 2.0.0
-* **Fecha:** 27 de noviembre de 2026
+* **Versión:** 2.1.0
+* **Fecha:** 12 de diciembre de 2026
 * **Estado:** Implementado y Verificado para Vercel
 * **Autor / Responsable:** Damiá Juan Ramis (Entrenador Nacional RFETA) / Equipo de Desarrollo
 * **Ubicación en el repositorio:** `docs/prd.md`
@@ -33,6 +33,7 @@ Esta versión 2.0 evoluciona la plataforma hacia una arquitectura **100 % Cloud-
 * **RF-01.2:** Selector de vista en dos pestañas sobre el catálogo principal: **Todos los Artículos** (listado completo ordenado correlativamente por `num_tema`) y **Artículos por categorías** (agrupación editorial por categorías con numeración romana `I..X`).
 * **RF-01.3:** Tarjeta destacada en el Hero principal con acceso directo a la monografía destacada.
 * **RF-01.4:** Acceso visible en cabecera y pie al **Manual de Usuario** integrado en pantalla.
+* **RF-01.5:** Bloque opcional de **Introducción en Portada** (`home_intro_activo`, `home_intro_titulo`, `home_intro_texto`) visible antes del catálogo cuando está activado en `/admin/configuracion`.
 
 ### Módulo 2: Lector de Artículos Técnicos (`/articulo/[slug]`)
 * **RF-02.1:** Barra superior dorada de progreso de lectura sincronizada con el scroll.
@@ -51,9 +52,10 @@ Esta versión 2.0 evoluciona la plataforma hacia una arquitectura **100 % Cloud-
 ### Módulo 5: Panel Privado de Administración (`/admin`)
 * **RF-05.1:** Autenticación contra **Supabase Auth** mediante `@supabase/ssr` con sesión en cookies `HttpOnly` protegidas por Middleware.
 * **RF-05.2:** Dashboard con indicadores reales de categorías, artículos, consultas sin leer y mensajes respondidos.
-* **RF-05.3:** Gestión CRUD completa de **Categorías** (`/admin/categorias`) y **Artículos** (`/admin/articulos`) con ordenación en columnas, paginación de 10 registros, filtros combinados, modales estrictos e invalidación inmediata de caché (`revalidateTag('catalog')`).
+* **RF-05.3:** Gestión CRUD completa de **Categorías** (`/admin/categorias`) y **Artículos** (`/admin/articulos`) con `num_tema` obligatorio y único (desde `0`), ordenación en columnas, paginación de 10 registros, filtros combinados, modales estrictos e invalidación inmediata de caché (`revalidateTag('catalog')`).
 * **RF-05.4:** **Buzón de Consultas** (`/admin/mensajes`) con marcado leído/pendiente y respondido/pendiente, borrado confirmado y botones de respuesta en 1 clic por WhatsApp o correo.
-* **RF-05.5:** **Ajustes en Vivo** (`/admin/configuracion`) para teléfono E.164, mensaje de bienvenida, tooltip de WhatsApp y correo de notificaciones con vista previa instantánea.
+* **RF-05.5:** **Configuración Web** (`/admin/configuracion`) para editar en vivo el **Texto de Introducción en Portada** (visibilidad, título y párrafos), teléfono E.164, mensaje de bienvenida, tooltip de WhatsApp y correo de notificaciones con vista previa instantánea.
+* **RF-05.6:** Acceso integrado en barra superior y pie del panel al **Manual del Monitor** (`docs/manual_monitor.md` vía `/api/manual?tipo=monitor`).
 
 ### Módulo 6: Cuaderno de Tiro y Suite de Campo (`/cuaderno-tiro`)
 * **RF-06.1:** Diana táctil reglamentaria World Archery en SVG con cálculo euclídeo exacto (`X`, `10..1`, `M`), deshacer impacto y avance automático de tanda.
