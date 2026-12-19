@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadoras de Tiro con Arco</title>
+    <!-- Utilizando Tailwind CSS para un diseño limpio y moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .input-group { margin-bottom: 1rem; }
+        .input-label { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem; }
+        .input-field { width: 100%; padding: 0.5rem; border: 1px solid #D1D5DB; border-radius: 0.375rem; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05); }
+        .input-field:focus { outline: none; border-color: #3B82F6; ring: 2px; }
+        .result-box { margin-top: 1.5rem; padding: 1rem; background-color: #EFF6FF; border-radius: 0.375rem; border-left: 4px solid #3B82F6; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen text-gray-800">
+
+    <div class="max-w-6xl mx-auto px-4 py-8">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-blue-900 mb-2">Taller del Arquero</h1>
+            <p class="text-gray-600">Herramientas de cálculo para ajuste de flechas</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <!-- CALCULADORA 1: FOC TEÓRICO -->
+            <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-blue-600">
+                <div class="flex items-center mb-4">
+                    <svg class="w-6 h-6 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    <h2 class="text-xl font-semibold">1. Cálculo de FOC</h2>
+                </div>
+                <p class="text-xs text-gray-500 mb-4">Calcula el FOC teórico basado en los pesos de los componentes.</p>
+                
+                <div class="input-group">
+                    <label class="input-label" for="foc-tubo">Peso del Tubo (gn)</label>
+                    <input type="number" id="foc-tubo" class="input-field" placeholder="Ej: 230" oninput="calcFOC()">
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="foc-plumas">Peso Plumas + Wrap (gn)</label>
+                    <input type="number" id="foc-plumas" class="input-field" placeholder="Ej: 9" oninput="calcFOC()">
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="foc-culatin">Peso Culatín + Inserto trasero (gn)</label>
+                    <input type="number" id="foc-culatin" class="input-field" placeholder="Ej: 20" oninput="calcFOC()">
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="foc-punta">Peso Punta + Inserto delantero (gn)</label>
+                    <input type="number" id="foc-punta" class="input-field" placeholder="Ej: 100" oninput="calcFOC()">
+                </div>
+
+                <div class="result-box">
+                    <span class="text-sm text-gray-600 block mb-1">Tu FOC Teórico es:</span>
+                    <span id="foc-result" class="text-3xl font-bold text-blue-700">0.00%</span>
+                </div>
+            </div>
+
+            <!-- CALCULADORA 2: PESO DE PUNTA -->
+            <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-green-600">
+                <div class="flex items-center mb-4">
+                    <svg class="w-6 h-6 text-green-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    <h2 class="text-xl font-semibold">2. Peso de Punta</h2>
+                </div>
+                <p class="text-xs text-gray-500 mb-4">Descubre el peso frontal necesario para alcanzar un FOC específico.</p>
+
+                <div class="input-group">
+                    <label class="input-label" for="pt-tubo">Peso del Tubo (gn)</label>
+                    <input type="number" id="pt-tubo" class="input-field" placeholder="Ej: 230" oninput="calcPunta()">
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="pt-plumas">Peso Plumas + Wrap (gn)</label>
+                    <input type="number" id="pt-plumas" class="input-field" placeholder="Ej: 9" oninput="calcPunta()">
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="pt-culatin">Peso Culatín + Inserto (gn)</label>
+                    <input type="number" id="pt-culatin" class="input-field" placeholder="Ej: 20" oninput="calcPunta()">
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="pt-foc">FOC Deseado (%)</label>
+                    <input type="number" id="pt-foc" class="input-field" placeholder="Ej: 10" oninput="calcPunta()">
+                </div>
+
+                <div class="result-box !bg-green-50 !border-green-600">
+                    <span class="text-sm text-gray-600 block mb-1">Peso frontal requerido (Punta + Inserto):</span>
+                    <span id="pt-result" class="text-3xl font-bold text-green-700">0.00 gn</span>
+                </div>
+            </div>
+
+            <!-- CALCULADORA 3: CONVERSOR -->
+            <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-orange-500">
+                <div class="flex items-center mb-4">
+                    <svg class="w-6 h-6 text-orange-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                    <h2 class="text-xl font-semibold">3. Conversor Medidas</h2>
+                </div>
+                <p class="text-xs text-gray-500 mb-4">Escribe en cualquiera de los campos para convertir automáticamente.</p>
+
+                <div class="input-group mt-6">
+                    <label class="input-label" for="conv-in">Pulgadas (")</label>
+                    <div class="relative">
+                        <input type="number" id="conv-in" class="input-field pl-3 pr-12 text-lg font-medium" placeholder="0" oninput="inToCm()">
+                        <span class="absolute right-3 top-2 text-gray-400">in</span>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center my-2 text-gray-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label" for="conv-cm">Centímetros (cm)</label>
+                    <div class="relative">
+                        <input type="number" id="conv-cm" class="input-field pl-3 pr-12 text-lg font-medium" placeholder="0" oninput="cmToIn()">
+                        <span class="absolute right-3 top-2 text-gray-400">cm</span>
+                    </div>
+                </div>
+
+                 <div class="mt-8 text-sm text-gray-500 bg-orange-50 p-3 rounded border border-orange-100">
+                    <strong>Recordatorio de Taller:</strong>
+                    <ul class="list-disc pl-5 mt-1 space-y-1">
+                        <li>1 pulgada = 2.54 cm</li>
+                        <li>1 cm ≈ 0.3937 pulgadas</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- CALCULADORA 4: POTENCIA REAL -->
+            <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-purple-600">
+                <div class="flex items-center mb-4">
+                    <svg class="w-6 h-6 text-purple-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <h2 class="text-xl font-semibold">4. Potencia Real Estimada</h2>
+                </div>
+                <p class="text-xs text-gray-500 mb-4">Calcula las libras reales retenidas en tus dedos según tu cuerpo y apertura.</p>
+
+                <div class="input-group">
+                    <label class="input-label" for="pot-nominal">Potencia Nominal de Palas (#)</label>
+                    <input type="number" id="pot-nominal" class="input-field" placeholder="Ej: 30" oninput="calcPotencia()">
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="pot-c-nominal">Cuerpo Nominal (pulgadas)</label>
+                    <input type="number" id="pot-c-nominal" class="input-field" placeholder="Ej: 19 o 25" oninput="calcPotencia()">
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="pot-c-actual">Cuerpo Actual (pulgadas)</label>
+                    <input type="number" id="pot-c-actual" class="input-field" placeholder="Ej: 17" oninput="calcPotencia()">
+                </div>
+                <div class="input-group">
+                    <label class="input-label" for="pot-apertura">Tu Apertura (pulgadas)</label>
+                    <input type="number" id="pot-apertura" class="input-field" placeholder="Ej: 26" oninput="calcPotencia()">
+                </div>
+
+                <div class="result-box !bg-purple-50 !border-purple-600">
+                    <span class="text-sm text-gray-600 block mb-1">Tu potencia real será:</span>
+                    <span id="pot-result" class="text-3xl font-bold text-purple-700">0.00 #</span>
+                </div>
+            </div>
+
+            <!-- CALCULADORA 5: POTENCIA NOMINAL A COMPRAR (INVERSO) -->
+            <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-indigo-600 md:col-span-2">
+                <div class="flex items-center mb-4">
+                    <svg class="w-6 h-6 text-indigo-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <h2 class="text-xl font-semibold">5. Elección de Palas (Cálculo Inverso de Potencia Nominal)</h2>
+                </div>
+                <p class="text-xs text-gray-500 mb-4">¿Qué potencia nominal de palas debes comprar para tirar exactamente con la potencia real deseada en tu cuerpo y apertura? (Tema 10)</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="input-group">
+                        <label class="input-label" for="pnom-deseada">Potencia Real Deseada (#)</label>
+                        <input type="number" id="pnom-deseada" class="input-field" placeholder="Ej: 35" oninput="calcPotenciaNominal()">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label" for="pnom-c-nominal">Cuerpo Nominal Palas (")</label>
+                        <input type="number" id="pnom-c-nominal" class="input-field" value="25" oninput="calcPotenciaNominal()">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label" for="pnom-c-actual">Cuerpo Actual (")</label>
+                        <input type="number" id="pnom-c-actual" class="input-field" placeholder="Ej: 17" oninput="calcPotenciaNominal()">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label" for="pnom-apertura">Tu Apertura (")</label>
+                        <input type="number" id="pnom-apertura" class="input-field" placeholder="Ej: 29" oninput="calcPotenciaNominal()">
+                    </div>
+                </div>
+
+                <div class="result-box !bg-indigo-50 !border-indigo-600">
+                    <span class="text-sm text-gray-600 block mb-1">Potencia Nominal de Palas recomendada a comprar:</span>
+                    <span id="pnom-result" class="text-3xl font-bold text-indigo-700">0.00 #</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Lógica 1: Calculadora de FOC Teórico
+        function calcFOC() {
+            let ptubo = parseFloat(document.getElementById('foc-tubo').value) || 0;
+            let pplumas = parseFloat(document.getElementById('foc-plumas').value) || 0;
+            let pculatin = parseFloat(document.getElementById('foc-culatin').value) || 0;
+            let ppunta = parseFloat(document.getElementById('foc-punta').value) || 0;
+
+            let ptotal = ptubo + pplumas + pculatin + ppunta;
+            let resultDisplay = document.getElementById('foc-result');
+
+            if (ptotal === 0) {
+                resultDisplay.innerText = "0.00%";
+                return;
+            }
+
+            // Fórmula teórica: FOC = ((Ppunta - Pplumas - Pculatin) / Pflecha) * 50
+            let foc = ((ppunta - pplumas - pculatin) / ptotal) * 50;
+            
+            // Limitamos a dos decimales
+            resultDisplay.innerText = foc.toFixed(2) + '%';
+        }
+
+        // Lógica 2: Calculadora de Peso de Punta
+        function calcPunta() {
+            let ptubo = parseFloat(document.getElementById('pt-tubo').value) || 0;
+            let pplumas = parseFloat(document.getElementById('pt-plumas').value) || 0;
+            let pculatin = parseFloat(document.getElementById('pt-culatin').value) || 0;
+            let foc = parseFloat(document.getElementById('pt-foc').value) || 0;
+
+            let resultDisplay = document.getElementById('pt-result');
+
+            if (foc >= 50) {
+                resultDisplay.innerText = "Error (>50%)";
+                return;
+            }
+
+            // Fórmula: Ppunta = [Ptubo*FOC + (Pplumas+Pculatin)*(FOC+50)] / (50 - FOC)
+            let numerador = (ptubo * foc) + ((pplumas + pculatin) * (foc + 50));
+            let denominador = 50 - foc;
+            
+            if (denominador === 0) {
+                resultDisplay.innerText = "0.00 gn";
+                return;
+            }
+
+            let ppunta = numerador / denominador;
+            resultDisplay.innerText = ppunta.toFixed(2) + ' gn';
+        }
+
+        // Lógica 3: Conversores
+        function inToCm() {
+            let inches = parseFloat(document.getElementById('conv-in').value);
+            let cmField = document.getElementById('conv-cm');
+            
+            if(!isNaN(inches)) {
+                // 1 in = 2.54 cm
+                cmField.value = (inches * 2.54).toFixed(2);
+            } else {
+                cmField.value = '';
+            }
+        }
+
+        function cmToIn() {
+            let cm = parseFloat(document.getElementById('conv-cm').value);
+            let inField = document.getElementById('conv-in');
+            
+            if(!isNaN(cm)) {
+                // 1 cm = 1 / 2.54 in
+                inField.value = (cm / 2.54).toFixed(3);
+            } else {
+                inField.value = '';
+            }
+        }
+
+        // Lógica 4: Calculadora de Potencia Real Estimada
+        function calcPotencia() {
+            let pNominal = parseFloat(document.getElementById('pot-nominal').value) || 0;
+            let cNominal = parseFloat(document.getElementById('pot-c-nominal').value) || 0;
+            let cActual = parseFloat(document.getElementById('pot-c-actual').value) || 0;
+            let apertura = parseFloat(document.getElementById('pot-apertura').value) || 0;
+
+            let resultDisplay = document.getElementById('pot-result');
+
+            if (pNominal === 0 || cNominal === 0 || cActual === 0 || apertura === 0) {
+                resultDisplay.innerText = "0.00 #";
+                return;
+            }
+
+            // Diferencia por tamaño de cuerpo: 1 libra por cada pulgada de diferencia
+            let diffCuerpo = cNominal - cActual;
+
+            // Diferencia por apertura personal respecto al estándar de fábrica (28")
+            let diffApertura = 0;
+            if (apertura < 28) {
+                // Se pierden aprox 2.5 libras por pulgada por debajo de 28"
+                diffApertura = (apertura - 28) * 2.5; 
+            } else if (apertura > 28) {
+                // Se ganan aprox 3 libras por pulgada por encima de 28"
+                diffApertura = (apertura - 28) * 3;
+            }
+
+            // Ecuación final: Potencia Nominal + Diferencia de Cuerpo + Diferencia de Apertura
+            let pReal = pNominal + diffCuerpo + diffApertura;
+
+            // Mostramos resultado forzando dos decimales
+            resultDisplay.innerText = pReal.toFixed(2) + ' #';
+        }
+
+        // Lógica 5: Cálculo Inverso - Potencia Nominal de Palas a comprar
+        function calcPotenciaNominal() {
+            let pDeseada = parseFloat(document.getElementById('pnom-deseada').value) || 0;
+            let cNominal = parseFloat(document.getElementById('pnom-c-nominal').value) || 0;
+            let cActual = parseFloat(document.getElementById('pnom-c-actual').value) || 0;
+            let apertura = parseFloat(document.getElementById('pnom-apertura').value) || 0;
+
+            let resultDisplay = document.getElementById('pnom-result');
+
+            if (pDeseada === 0 || cNominal === 0 || cActual === 0 || apertura === 0) {
+                resultDisplay.innerText = "0.00 #";
+                return;
+            }
+
+            let diffCuerpo = cNominal - cActual;
+            let diffApertura = 0;
+            if (apertura < 28) {
+                diffApertura = (apertura - 28) * 2.5;
+            } else if (apertura > 28) {
+                diffApertura = (apertura - 28) * 3;
+            }
+
+            let pNominal = pDeseada - diffCuerpo - diffApertura;
+            resultDisplay.innerText = pNominal.toFixed(2) + ' #';
+        }
+    </script>
+</body>
+</html>

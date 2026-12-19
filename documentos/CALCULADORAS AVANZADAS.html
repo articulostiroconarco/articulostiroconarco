@@ -1,0 +1,2605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadoras Avanzadas de Tiro con Arco</title>
+    <!-- Vue 3 y Tailwind CSS desde CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Respaldo de variables .env para compatibilidad directa file:// -->
+    <script src="env.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .card-header-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 0.5rem;
+            font-size: 1.25rem;
+        }
+        .calc-input {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            transition: all 0.15s ease;
+        }
+        .calc-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        .calc-label {
+            display: block;
+            font-size: 0.825rem;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 0.25rem;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+    <div id="app" class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        
+        <!-- ENCABEZADO PRINCIPAL -->
+        <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-950 text-white rounded-2xl p-6 sm:p-8 shadow-xl mb-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="text-3xl">🏹</span>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Suite de Calculadoras Avanzadas</h1>
+                    </div>
+                    <p class="text-blue-200 text-sm sm:text-base max-w-3xl">
+                        Herramientas interactivas de balística, energía, tiro en pendiente, distancias y puntuaciones basadas en los temas de investigación de <strong>Damià Juan Ramis</strong>.
+                    </p>
+                </div>
+                <!-- Estado del archivo .env -->
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4 text-xs sm:text-sm flex flex-col gap-2 min-w-[240px]">
+                    <div class="flex items-center justify-between">
+                        <span class="text-blue-200">Configuración:</span>
+                        <span class="font-mono bg-blue-500/30 px-2 py-0.5 rounded text-white font-semibold">.env</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-blue-200">Módulos activos:</span>
+                        <span class="font-bold text-emerald-300 text-base">{{ activeModulesCount }} / 16</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-blue-300">
+                        <span>Origen detectado:</span>
+                        <span class="font-mono">{{ envSource }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL DE FILTRO RÁPIDO / ACTIVACIÓN -->
+            <div class="mt-6 pt-6 border-t border-white/10">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs uppercase tracking-wider font-semibold text-blue-300">Filtro rápido:</span>
+                        <button @click="filtro = 'todos'" :class="filtro === 'todos' ? 'bg-blue-600 text-white' : 'bg-white/10 text-blue-200 hover:bg-white/20'" class="px-3 py-1 rounded-lg text-xs font-medium transition">Todos los activos</button>
+                        <button @click="filtro = 'balistica'" :class="filtro === 'balistica' ? 'bg-blue-600 text-white' : 'bg-white/10 text-blue-200 hover:bg-white/20'" class="px-3 py-1 rounded-lg text-xs font-medium transition">Balística y Pendiente</button>
+                        <button @click="filtro = 'taller'" :class="filtro === 'taller' ? 'bg-blue-600 text-white' : 'bg-white/10 text-blue-200 hover:bg-white/20'" class="px-3 py-1 rounded-lg text-xs font-medium transition">Taller y Flechas</button>
+                        <button @click="filtro = 'puntuacion'" :class="filtro === 'puntuacion' ? 'bg-blue-600 text-white' : 'bg-white/10 text-blue-200 hover:bg-white/20'" class="px-3 py-1 rounded-lg text-xs font-medium transition">Puntuación y Dianas</button>
+                    </div>
+
+                    <!-- Botón desplegar selector manual de módulos -->
+                    <button @click="mostrarConfigEnv = !mostrarConfigEnv" class="text-xs flex items-center gap-1.5 text-blue-200 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg transition border border-white/10">
+                        <span>⚙️ Ajustar visibilidad (.env)</span>
+                        <span :class="{'rotate-180': mostrarConfigEnv}" class="transition-transform inline-block">▼</span>
+                    </button>
+                </div>
+
+                <!-- Desplegable para forzar o visualizar switches de módulos -->
+                <div v-show="mostrarConfigEnv" class="mt-4 p-4 bg-slate-900/90 rounded-xl border border-white/15 text-xs text-slate-200 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                    <div v-for="(val, key) in modules" :key="key" class="flex items-center justify-between bg-white/5 p-2 rounded-lg">
+                        <span class="font-mono text-[11px] truncate pr-2">{{ key }}</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" v-model="modules[key]" class="sr-only peer">
+                            <div class="w-9 h-5 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+                    <div class="col-span-full flex justify-between items-center pt-2 text-[11px] text-blue-300 border-t border-white/10">
+                        <span>💡 Para hacer permanentes estos cambios, edita el archivo <code>.env</code> en el directorio raíz.</span>
+                        <div class="space-x-2">
+                            <button @click="activarTodos(true)" class="underline hover:text-white">Activar todos</button>
+                            <span>|</span>
+                            <button @click="activarTodos(false)" class="underline hover:text-white">Desactivar todos</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENEDOR DE TARJETAS / CALCULADORAS -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 1: VELOCIDAD INICIAL POR CAÍDA (TEMA 41) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_VELOCIDAD_CAIDA && visiblePorFiltro('balistica')" style="order: 8;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-blue-600 to-cyan-600 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">⚡</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">8. Velocidad Inicial por Caída</h2>
+                            <p class="text-xs text-blue-100">Sin cronógrafo balístico (Tema 41)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">TEMA 41</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <div class="flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
+                        <button @click="m1.modo = 'velocidad'" :class="m1.modo === 'velocidad' ? 'bg-white shadow text-blue-700' : 'text-slate-600'" class="flex-1 py-1.5 rounded-md transition text-center">Calcular Velocidad (Vo)</button>
+                        <button @click="m1.modo = 'caida'" :class="m1.modo === 'caida' ? 'bg-white shadow text-blue-700' : 'text-slate-600'" class="flex-1 py-1.5 rounded-md transition text-center">Inverso: Caída desde Vo</button>
+                    </div>
+
+                    <div v-if="m1.modo === 'velocidad'" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="calc-label">Distancia al parapeto (x)</label>
+                                <div class="relative">
+                                    <input type="number" v-model.number="m1.distancia" step="0.5" min="5" max="30" class="calc-input pr-10">
+                                    <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-semibold">metros</span>
+                                </div>
+                                <span class="text-[11px] text-slate-400">Recomendado: 10m a 18m</span>
+                            </div>
+                            <div>
+                                <label class="calc-label">Caída de la flecha (yo - y)</label>
+                                <div class="relative">
+                                    <input type="number" v-model.number="m1.caidaCm" step="1" min="1" max="200" class="calc-input pr-10">
+                                    <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-semibold">cm</span>
+                                </div>
+                                <span class="text-[11px] text-slate-400">Centro del grupo medido</span>
+                            </div>
+                        </div>
+
+                        <!-- Resultado Módulo 1 -->
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                            <div class="text-xs font-semibold text-blue-900 mb-1">Velocidad Inicial Calculada (Vo):</div>
+                            <div class="flex flex-wrap items-baseline gap-4">
+                                <span class="text-3xl font-extrabold text-blue-700">{{ m1VelocidadMs }} <span class="text-base font-normal text-blue-900">m/s</span></span>
+                                <span class="text-lg font-bold text-slate-700">≈ {{ m1VelocidadFps }} <span class="text-xs text-slate-500">fps (pies/s)</span></span>
+                                <span class="text-sm font-medium text-slate-600">({{ m1VelocidadKmh }} km/h)</span>
+                            </div>
+                            <div class="mt-2 pt-2 border-t border-blue-200/60 text-[11px] text-blue-800">
+                                Fórmula cinemática: <code>Vo = x · √(g / (2 · caída))</code> con g = 9,8 m/s²
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-else class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="calc-label">Distancia al parapeto (x)</label>
+                                <div class="relative">
+                                    <input type="number" v-model.number="m1.distancia" step="0.5" min="5" max="30" class="calc-input pr-10">
+                                    <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-semibold">metros</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="calc-label">Velocidad conocida (Vo)</label>
+                                <div class="relative">
+                                    <input type="number" v-model.number="m1.velocidadInput" step="0.5" min="20" max="110" class="calc-input pr-10">
+                                    <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-semibold">m/s</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                            <div class="text-xs font-semibold text-blue-900 mb-1">Caída Esperada de la Flecha (yo - y):</div>
+                            <div class="flex items-baseline gap-3">
+                                <span class="text-3xl font-extrabold text-blue-700">{{ m1CaidaInversaCm }} <span class="text-base font-normal text-blue-900">cm</span></span>
+                                <span class="text-sm text-slate-600">a {{ m1.distancia }} m</span>
+                            </div>
+                            <div class="mt-2 pt-2 border-t border-blue-200/60 text-[11px] text-blue-800">
+                                Fórmula inversa: <code>caída = ½ · g · (x / Vo)²</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gráfico Interactivo Módulo 1: Curva de Caída -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <span>📉</span> Curva de Caída Comparativa (10m a 20m)
+                            </span>
+                            <span class="text-[11px] font-semibold text-blue-700 bg-blue-100/70 px-2 py-0.5 rounded">Tu arco: {{ m1VelocidadMs }} m/s</span>
+                        </div>
+                        <svg viewBox="0 0 400 135" class="w-full h-auto overflow-visible text-[10px]">
+                            <!-- Líneas de cuadrícula horizontal -->
+                            <line x1="45" y1="20" x2="385" y2="20" stroke="#e2e8f0" stroke-width="1" />
+                            <text x="38" y="23" text-anchor="end" fill="#94a3b8">0</text>
+                            <line x1="45" y1="65" x2="385" y2="65" stroke="#e2e8f0" stroke-width="1" />
+                            <text x="38" y="68" text-anchor="end" fill="#94a3b8">50cm</text>
+                            <line x1="45" y1="110" x2="385" y2="110" stroke="#e2e8f0" stroke-width="1" />
+                            <text x="38" y="113" text-anchor="end" fill="#94a3b8">100cm</text>
+                            
+                            <!-- Ejes verticales y etiquetas de distancia -->
+                            <text x="45" y="127" text-anchor="middle" fill="#64748b" font-weight="600">10m</text>
+                            <text x="130" y="127" text-anchor="middle" fill="#64748b" font-weight="600">12m</text>
+                            <text x="215" y="127" text-anchor="middle" fill="#64748b" font-weight="600">15m</text>
+                            <text x="300" y="127" text-anchor="middle" fill="#64748b" font-weight="600">18m</text>
+                            <text x="385" y="127" text-anchor="middle" fill="#64748b" font-weight="600">20m</text>
+
+                            <!-- Línea comparativa 45 m/s (gris) -->
+                            <path :d="m1SvgCurva(45)" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,3" />
+                            <!-- Línea comparativa 55 m/s (verde) -->
+                            <path :d="m1SvgCurva(55)" fill="none" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3,3" />
+                            <!-- Curva de la flecha calculada (azul grueso) -->
+                            <path :d="m1SvgCurva(parseFloat(m1VelocidadMs))" fill="none" stroke="#2563eb" stroke-width="2.5" />
+                            
+                            <!-- Marcador del tiro del usuario -->
+                            <circle :cx="m1SvgPuntoMedido.x" :cy="m1SvgPuntoMedido.y" r="5" fill="#ef4444" stroke="#ffffff" stroke-width="2" />
+                            <rect :x="m1SvgPuntoMedido.x - 38" :y="m1SvgPuntoMedido.y - 24" width="76" height="17" rx="4" fill="#1e293b" opacity="0.9" />
+                            <text :x="m1SvgPuntoMedido.x" :y="m1SvgPuntoMedido.y - 12" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">{{ m1.caidaCm }} cm @ {{ m1.distancia }}m</text>
+                        </svg>
+                        <div class="flex items-center justify-center gap-5 mt-2 text-[10px] text-slate-500 font-medium">
+                            <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 bg-blue-600 rounded"></span> Tu velocidad</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3.5 h-0.5 border-t border-dashed border-slate-400"></span> 45 m/s (pesada)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3.5 h-0.5 border-t border-dashed border-emerald-500"></span> 55 m/s (rápida)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 2: BALÍSTICA Y TIRO EN PENDIENTE (TEMAS 44 Y 40) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_TIRO_PENDIENTE && visiblePorFiltro('balistica')" style="order: 7;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-700 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">⛰️</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">7. Balística y Tiro en Pendiente</h2>
+                            <p class="text-xs text-emerald-100">Compensación 3D y Campo (Temas 44 y 40)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">TEMA 44 / 40</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Tanto al tirar hacia arriba como hacia abajo, la flecha tarda más en llegar en relación con la gravedad. Calcula la distancia horizontal equivalente ("corte") y la caída real.
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="calc-label">Distancia visor (d)</label>
+                            <input type="number" v-model.number="m2.distancia" step="1" min="3" max="80" class="calc-input">
+                            <span class="text-[11px] text-slate-400">Metros al blanco</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Inclinación (α)</label>
+                            <input type="number" v-model.number="m2.angulo" step="1" min="-60" max="60" class="calc-input">
+                            <span class="text-[11px] text-slate-400">+ Subida / - Bajada (º)</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Velocidad (Vo)</label>
+                            <input type="number" v-model.number="m2.velocidad" step="1" min="20" max="100" class="calc-input">
+                            <span class="text-[11px] text-slate-400">m/s de salida</span>
+                        </div>
+                    </div>
+
+                    <!-- Resultados Módulo 2 -->
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div>
+                                <span class="text-[11px] text-slate-500 block">Distancia Horizontal:</span>
+                                <span class="text-xl font-bold text-emerald-800">{{ m2DistanciaHorizontal }} m</span>
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-slate-500 block">Tiempo de vuelo:</span>
+                                <span class="text-xl font-bold text-slate-800">{{ m2TiempoVuelo }} s</span>
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-slate-500 block">Caída total flecha:</span>
+                                <span class="text-xl font-bold text-blue-700">{{ m2CaidaCm }} cm</span>
+                            </div>
+                        </div>
+                        <div class="text-[11px] text-emerald-900 bg-white/60 p-2 rounded border border-emerald-200/50 mt-1">
+                            📌 <strong>Regla práctica de Damià:</strong> A {{ m2.distancia }}m con {{ m2.angulo }}º debes regular o compensar para <strong>{{ m2DistanciaHorizontal }} metros</strong>.
+                        </div>
+                    </div>
+
+                    <!-- Gráfico Interactivo Módulo 2: Trayectoria Balística -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <span>🏹</span> Simulación de Trayectoria en Pendiente ({{ m2.angulo }}º)
+                            </span>
+                            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded">Corte: {{ m2DistanciaHorizontal }} m</span>
+                        </div>
+                        <svg viewBox="0 0 400 135" class="w-full h-auto overflow-visible text-[10px]">
+                            <!-- Línea de suelo o referencia -->
+                            <line x1="30" y1="115" x2="370" y2="115" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="2,2" />
+                            <text x="375" y="118" fill="#94a3b8" font-size="9">Suelo</text>
+
+                            <!-- Línea visual ojo-diana (punteada gris) -->
+                            <line :x1="m2SvgTrayectoria.x0" :y1="m2SvgTrayectoria.y0" :x2="m2SvgTrayectoria.xBlanco" :y2="m2SvgTrayectoria.yBlanco" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4" />
+
+                            <!-- Parábola de la flecha -->
+                            <path :d="m2SvgTrayectoria.path" fill="none" stroke="#059669" stroke-width="2.5" />
+
+                            <!-- Posición del Arquero -->
+                            <circle :cx="m2SvgTrayectoria.x0" :cy="m2SvgTrayectoria.y0" r="4.5" fill="#3b82f6" />
+                            <text :x="m2SvgTrayectoria.x0" :y="m2SvgTrayectoria.y0 + 16" text-anchor="middle" fill="#1e40af" font-weight="bold">Arco</text>
+
+                            <!-- Diana / Parapeto -->
+                            <rect :x="m2SvgTrayectoria.xBlanco - 4" :y="m2SvgTrayectoria.yBlanco - 18" width="8" height="36" rx="2" fill="#ef4444" stroke="#b91c1c" stroke-width="1" />
+                            <text :x="m2SvgTrayectoria.xBlanco" :y="m2SvgTrayectoria.yBlanco - 22" text-anchor="middle" fill="#b91c1c" font-weight="bold">Diana @ {{ m2.distancia }}m</text>
+
+                            <!-- Indicador de corte horizontal -->
+                            <line :x1="m2SvgTrayectoria.x0" :y1="123" :x2="m2SvgTrayectoria.xBlanco" :y2="123" stroke="#059669" stroke-width="1" />
+                            <text :x="(m2SvgTrayectoria.x0 + m2SvgTrayectoria.xBlanco)/2" :y="133" text-anchor="middle" fill="#047857" font-weight="bold">Distancia horizontal compensada: {{ m2DistanciaHorizontal }} m</text>
+                        </svg>
+                        <div class="flex items-center justify-between text-[10px] text-slate-500 mt-2">
+                            <span>Vuelo: <strong>{{ m2TiempoVuelo }}s</strong></span>
+                            <span>Caída por gravedad: <strong>{{ m2CaidaCm }} cm</strong></span>
+                            <span>Inclinación: <strong>{{ m2.angulo > 0 ? '+' : '' }}{{ m2.angulo }}º</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 3: CALCULADORA DE GAP TEÓRICO (TEMA 46) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_GAP_TEORICO && visiblePorFiltro('balistica')" style="order: 9;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-violet-600 to-purple-800 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">🎯</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">9. Calculadora de GAP Teórico</h2>
+                            <p class="text-xs text-violet-200">Apuntado con la punta de la flecha (Tema 46)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">TEMA 46</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Calcula cuánto apuntar por debajo (GAP negativo) o por encima (GAP positivo) según tu anclaje, longitud de flecha y velocidad de salida.
+                    </p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="calc-label">Velocidad (Vo)</label>
+                            <input type="number" v-model.number="m3.velocidad" step="1" class="calc-input">
+                            <span class="text-[11px] text-slate-400">m/s</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Ojo - Culatín</label>
+                            <input type="number" v-model.number="m3.docCm" step="0.5" class="calc-input">
+                            <span class="text-[11px] text-slate-400">cm (anclaje)</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Longitud flecha</label>
+                            <input type="number" v-model.number="m3.longitudIn" step="0.5" class="calc-input">
+                            <span class="text-[11px] text-slate-400">pulgadas</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Distancia tiro</label>
+                            <input type="number" v-model.number="m3.distancia" step="1" class="calc-input">
+                            <span class="text-[11px] text-slate-400">metros</span>
+                        </div>
+                    </div>
+
+                    <!-- Resultado Módulo 3 -->
+                    <div class="bg-purple-50 border border-purple-200 rounded-xl p-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <span class="text-xs text-purple-900 font-semibold block">GAP estimado a {{ m3.distancia }} metros:</span>
+                                <span :class="m3GapCalculado < 0 ? 'text-amber-700' : 'text-emerald-700'" class="text-3xl font-extrabold">
+                                    {{ m3GapCalculado > 0 ? '+' : '' }}{{ m3GapCalculado }} cm
+                                </span>
+                                <span class="text-xs text-slate-600 ml-2">({{ m3GapCalculado < 0 ? 'Apuntar POR DEBAJO' : 'Apuntar POR ENCIMA' }})</span>
+                            </div>
+                            <div class="text-right text-xs text-purple-800">
+                                <div>Ángulo flecha (α): <strong>{{ m3AlfaGrados }}º</strong></div>
+                                <div>Ángulo visual (γ): <strong>{{ m3GammaGrados }}º</strong></div>
+                            </div>
+                        </div>
+
+                        <!-- Mini tabla resumen 10m, 18m, 30m, 50m -->
+                        <div class="mt-3 pt-3 border-t border-purple-200 grid grid-cols-4 gap-2 text-center text-xs">
+                            <div class="bg-white/80 p-1.5 rounded border border-purple-100">
+                                <span class="block text-slate-500 text-[10px]">10 m</span>
+                                <span class="font-bold text-slate-800">{{ m3CalcularGap(10) }} cm</span>
+                            </div>
+                            <div class="bg-white/80 p-1.5 rounded border border-purple-100">
+                                <span class="block text-slate-500 text-[10px]">18 m</span>
+                                <span class="font-bold text-slate-800">{{ m3CalcularGap(18) }} cm</span>
+                            </div>
+                            <div class="bg-white/80 p-1.5 rounded border border-purple-100">
+                                <span class="block text-slate-500 text-[10px]">30 m</span>
+                                <span class="font-bold text-slate-800">{{ m3CalcularGap(30) }} cm</span>
+                            </div>
+                            <div class="bg-white/80 p-1.5 rounded border border-purple-100">
+                                <span class="block text-slate-500 text-[10px]">50 m</span>
+                                <span class="font-bold text-slate-800">{{ m3CalcularGap(50) }} cm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gráfico Interactivo Módulo 3: Curva de GAP (0m a 50m) -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <span>🎯</span> Curva Teórica de GAP (Parábola de Apuntado)
+                            </span>
+                            <span class="text-[11px] font-semibold text-purple-700 bg-purple-100/70 px-2 py-0.5 rounded">GAP = 0 a los ~{{ m3ZeroDistance }}m</span>
+                        </div>
+                        <svg viewBox="0 0 420 145" class="w-full h-auto overflow-visible text-[10px]">
+                            <!-- Zona de GAP positivo (+cm apuntar arriba) -->
+                            <rect x="35" y="15" width="370" height="55" fill="#fdf4ff" opacity="0.6" />
+                            <text x="390" y="27" text-anchor="end" fill="#c084fc" font-size="9">+ GAP (Por encima)</text>
+
+                            <!-- Zona de GAP negativo (-cm apuntar abajo) -->
+                            <rect x="35" y="70" width="370" height="55" fill="#fefce8" opacity="0.6" />
+                            <text x="390" y="120" text-anchor="end" fill="#ca8a04" font-size="9">- GAP (Por debajo)</text>
+
+                            <!-- Eje neutro horizontal GAP = 0 -->
+                            <line x1="35" y1="70" x2="405" y2="70" stroke="#475569" stroke-width="1.5" />
+                            <text x="30" y="73" text-anchor="end" fill="#334155" font-weight="bold">0 cm</text>
+                            
+                            <!-- Marcas horizontales de distancia -->
+                            <line x1="35" y1="125" x2="405" y2="125" stroke="#cbd5e1" stroke-width="1" />
+                            <text x="35" y="137" text-anchor="middle" fill="#64748b">0m</text>
+                            <text x="109" y="137" text-anchor="middle" fill="#64748b">10m</text>
+                            <text x="183" y="137" text-anchor="middle" fill="#64748b">20m</text>
+                            <text x="257" y="137" text-anchor="middle" fill="#64748b">30m</text>
+                            <text x="331" y="137" text-anchor="middle" fill="#64748b">40m</text>
+                            <text x="405" y="137" text-anchor="middle" fill="#64748b">50m</text>
+
+                            <!-- Curva continua de GAP -->
+                            <path :d="m3SvgCurvaGap" fill="none" stroke="#7c3aed" stroke-width="2.5" />
+
+                            <!-- Punto donde GAP = 0 -->
+                            <circle :cx="35 + (parseFloat(m3ZeroDistance) / 50) * 370" cy="70" r="4" fill="#10b981" stroke="#ffffff" stroke-width="1.5" />
+                            <text :x="35 + (parseFloat(m3ZeroDistance) / 50) * 370" y="63" text-anchor="middle" fill="#047857" font-weight="bold" font-size="9">Cero ({{ m3ZeroDistance }}m)</text>
+
+                            <!-- Punto interactivo del tiro actual del usuario -->
+                            <circle :cx="m3SvgPuntoActual.x" :cy="m3SvgPuntoActual.y" r="5" fill="#ef4444" stroke="#ffffff" stroke-width="2" />
+                            <rect :x="m3SvgPuntoActual.x - 36" :y="m3SvgPuntoActual.y - 24" width="72" height="17" rx="4" fill="#0f172a" opacity="0.9" />
+                            <text :x="m3SvgPuntoActual.x" :y="m3SvgPuntoActual.y - 12" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">
+                                {{ m3GapCalculado }} cm @ {{ m3.distancia }}m
+                            </text>
+                        </svg>
+                        <div class="text-[10px] text-slate-500 text-center mt-2">
+                            Curva parabólica de Damià: primero desciende hasta un mínimo (~20m) y luego sube cruzando el cero.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 4: DINÁMICA, ENERGÍA, MOMENTUM Y ATA (TEMAS 53 Y 55) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_DINAMICA_FLECHA && visiblePorFiltro('taller')" style="order: 12;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-amber-600 to-orange-700 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">⚙️</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">12. Dinámica, Energía y Mínimo ATA</h2>
+                            <p class="text-xs text-amber-100">Energía acumulada, cinética y penetración (Temas 53 y 55)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">TEMA 53 / 55</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Calcula el trabajo almacenado en el arco, la transferencia cinética a la flecha, el poder de penetración lineal (Momentum) y el peso mínimo de seguridad ATA (9 gn/#).
+                    </p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="calc-label">Potencia real (P)</label>
+                            <input type="number" v-model.number="m4.potencia" step="1" class="calc-input">
+                            <span class="text-[11px] text-slate-400">libras (#)</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Apertura (A)</label>
+                            <input type="number" v-model.number="m4.apertura" step="0.5" class="calc-input">
+                            <span class="text-[11px] text-slate-400">pulgadas (")</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Fistmelle (f)</label>
+                            <input type="number" v-model.number="m4.fistmelle" step="0.25" class="calc-input">
+                            <span class="text-[11px] text-slate-400">pulgadas (")</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Peso flecha (m)</label>
+                            <input type="number" v-model.number="m4.pesoFlecha" step="5" class="calc-input">
+                            <span class="text-[11px] text-slate-400">grains (gn)</span>
+                        </div>
+                    </div>
+
+                    <!-- Resultados Módulo 4 -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                            <div class="bg-white/80 p-2 rounded border border-amber-100">
+                                <span class="text-[11px] text-slate-500 block">Energía Arco (Ea):</span>
+                                <span class="text-lg font-bold text-slate-800">{{ m4EnergiaAcumulada }} J</span>
+                            </div>
+                            <div class="bg-white/80 p-2 rounded border border-amber-100">
+                                <span class="text-[11px] text-slate-500 block">Velocidad (Vo):</span>
+                                <span class="text-lg font-bold text-amber-700">{{ m4VelocidadCalculada }} m/s</span>
+                            </div>
+                            <div class="bg-white/80 p-2 rounded border border-amber-100">
+                                <span class="text-[11px] text-slate-500 block">Cinética (Ec):</span>
+                                <span class="text-lg font-bold text-emerald-700">{{ m4EnergiaCinetica }} J</span>
+                            </div>
+                            <div class="bg-white/80 p-2 rounded border border-amber-100">
+                                <span class="text-[11px] text-slate-500 block">Momentum:</span>
+                                <span class="text-lg font-bold text-indigo-700">{{ m4Momentum }} <span class="text-[10px]">kg·m/s</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Advertencia ATA -->
+                        <div class="flex items-center justify-between pt-2 border-t border-amber-200 text-xs">
+                            <div>
+                                Masa mínima recomendada ATA (9 gn/#): <strong>{{ m4MinimoATA }} grains</strong>
+                            </div>
+                            <span v-if="m4.pesoFlecha >= m4MinimoATA" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-medium">✓ Seguro para palas</span>
+                            <span v-else class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-medium">⚠️ Flecha ligera (riesgo arco)</span>
+                        </div>
+
+                        <!-- Cálculos Inversos Módulo 4 (Tema 55) -->
+                        <div class="pt-3 border-t border-amber-200 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div class="bg-white/80 p-2.5 rounded-lg border border-amber-200/80 space-y-1.5">
+                                <span class="font-bold text-amber-900 block">Inverso: Eficiencia Real (Cronógrafo)</span>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" v-model.number="m4.velocidadMedida" step="0.5" class="calc-input !py-1 !px-2 text-xs" placeholder="Vo m/s">
+                                    <span class="text-[11px] text-slate-500 whitespace-nowrap">m/s</span>
+                                </div>
+                                <div class="text-slate-700">
+                                    Rendimiento real: <strong class="text-amber-700">{{ m4RendimientoReal }}%</strong> (μ = {{ m4EficienciaReal }})
+                                </div>
+                            </div>
+                            <div class="bg-white/80 p-2.5 rounded-lg border border-amber-200/80 space-y-1.5">
+                                <span class="font-bold text-amber-900 block">Inverso: Peso si cambias a otro arco</span>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" v-model.number="m4.potenciaDestino" step="1" class="calc-input !py-1 !px-2 text-xs" placeholder="P2 #">
+                                    <span class="text-[11px] text-slate-500 whitespace-nowrap"># nueva</span>
+                                </div>
+                                <div class="text-slate-700">
+                                    Peso para igual rasante: <strong class="text-emerald-700">{{ m4PesoEquivalenteRasante }} gn</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 5: PUNTUACIÓN ESPERADA Y EQUIVALENCIA (TEMAS 30 Y 31) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_PUNTUACION_ESPERADA && visiblePorFiltro('puntuacion')" style="order: 5;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-indigo-600 to-blue-700 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">📊</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">5. Puntuación Esperada y Equivalencia</h2>
+                            <p class="text-xs text-indigo-100">Comparación de distancias y dianas (Temas 30 y 31)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">TEMA 30 / 31</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <!-- Selector de Submodo -->
+                    <div class="flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
+                        <button @click="m5.modo = 'equivalencia'" :class="m5.modo === 'equivalencia' ? 'bg-white shadow text-indigo-700' : 'text-slate-600'" class="flex-1 py-1.5 rounded-md transition text-center">Conversor Campo ↔ Olímpica</button>
+                        <button @click="m5.modo = 'extrapolacion'" :class="m5.modo === 'extrapolacion' ? 'bg-white shadow text-indigo-700' : 'text-slate-600'" class="flex-1 py-1.5 rounded-md transition text-center">Extrapolar por Distancia/Diana</button>
+                    </div>
+
+                    <!-- Modo 1: Equivalencia Campo (1-6) <-> Olímpica (1-10) -->
+                    <div v-if="m5.modo === 'equivalencia'" class="space-y-4">
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="font-semibold text-slate-600">Sentido:</span>
+                            <button @click="m5.sentido = 'campo_a_olimpica'" :class="m5.sentido === 'campo_a_olimpica' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'" class="px-2.5 py-1 rounded-md font-medium transition">Campo → Olímpica</button>
+                            <button @click="m5.sentido = 'olimpica_a_campo'" :class="m5.sentido === 'olimpica_a_campo' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'" class="px-2.5 py-1 rounded-md font-medium transition">Inverso: Olímpica → Campo</button>
+                        </div>
+
+                        <div v-if="m5.sentido === 'campo_a_olimpica'" class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="calc-label">Número de flechas (n)</label>
+                                    <input type="number" v-model.number="m5.nFlechas" class="calc-input">
+                                    <span class="text-[11px] text-slate-400">Ej: 30 o 36 flechas</span>
+                                </div>
+                                <div>
+                                    <label class="calc-label">Puntos en Diana de Campo (1-6)</label>
+                                    <input type="number" v-model.number="m5.puntosCampo" class="calc-input">
+                                    <span class="text-[11px] text-slate-400">Puntuación real obtenida</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex items-center justify-between">
+                                <div>
+                                    <div class="text-xs text-indigo-900 font-semibold">Puntuación equivalente en Diana Olímpica (1-10):</div>
+                                    <div class="text-3xl font-extrabold text-indigo-700">{{ m5PuntosOlimpica }} <span class="text-sm font-normal text-slate-600">puntos</span></div>
+                                    <div class="text-[11px] text-indigo-800 mt-1">Fórmula exacta RFETA: <code>Po = 2 · Pc - n</code></div>
+                                </div>
+                                <div class="text-right text-xs text-slate-600">
+                                    <div>Media Campo: <strong>{{ (m5.puntosCampo / m5.nFlechas).toFixed(2) }}</strong></div>
+                                    <div>Media Olímpica: <strong>{{ (m5PuntosOlimpica / m5.nFlechas).toFixed(2) }}</strong></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-else class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="calc-label">Número de flechas (n)</label>
+                                    <input type="number" v-model.number="m5.nFlechas" class="calc-input">
+                                    <span class="text-[11px] text-slate-400">Ej: 30 o 36 flechas</span>
+                                </div>
+                                <div>
+                                    <label class="calc-label">Puntos en Diana Olímpica (1-10)</label>
+                                    <input type="number" v-model.number="m5.puntosOlimpicaInput" class="calc-input">
+                                    <span class="text-[11px] text-slate-400">Puntuación real obtenida</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex items-center justify-between">
+                                <div>
+                                    <div class="text-xs text-indigo-900 font-semibold">Puntuación equivalente en Diana de Campo (1-6):</div>
+                                    <div class="text-3xl font-extrabold text-indigo-700">{{ m5PuntosCampoInverso }} <span class="text-sm font-normal text-slate-600">puntos</span></div>
+                                    <div class="text-[11px] text-indigo-800 mt-1">Fórmula inversa (Tema 31): <code>Pc = ½ · (Po + n)</code></div>
+                                </div>
+                                <div class="text-right text-xs text-slate-600">
+                                    <div>Media Olímpica: <strong>{{ (m5.puntosOlimpicaInput / m5.nFlechas).toFixed(2) }}</strong></div>
+                                    <div>Media Campo: <strong>{{ (m5PuntosCampoInverso / m5.nFlechas).toFixed(2) }}</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modo 2: Extrapolación de Distancia y Diámetro -->
+                    <div v-if="m5.modo === 'extrapolacion'" class="space-y-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                            <div>
+                                <label class="calc-label">Distancia 1 (D1)</label>
+                                <input type="number" v-model.number="m5.d1" class="calc-input">
+                                <span class="text-slate-400">metros</span>
+                            </div>
+                            <div>
+                                <label class="calc-label">Diana 1 (DD1)</label>
+                                <input type="number" v-model.number="m5.dd1" class="calc-input">
+                                <span class="text-slate-400">cm diana</span>
+                            </div>
+                            <div>
+                                <label class="calc-label">Distancia 2 (D2)</label>
+                                <input type="number" v-model.number="m5.d2" class="calc-input">
+                                <span class="text-slate-400">metros objetivo</span>
+                            </div>
+                            <div>
+                                <label class="calc-label">Diana 2 (DD2)</label>
+                                <input type="number" v-model.number="m5.dd2" class="calc-input">
+                                <span class="text-slate-400">cm objetivo</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="calc-label">Tipo de Diana</label>
+                                <select v-model="m5.tipoDiana" class="calc-input">
+                                    <option value="campo">Diana de Campo (1 al 6)</option>
+                                    <option value="olimpica">Diana Olímpica (1 al 10)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="calc-label">Puntos a Distancia 1 (P1)</label>
+                                <input type="number" v-model.number="m5.p1" class="calc-input">
+                            </div>
+                        </div>
+
+                        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+                            <div class="text-xs text-indigo-900 font-semibold">Puntuación Teórica Esperada a Distancia 2 (P2):</div>
+                            <div class="text-3xl font-extrabold text-indigo-700">{{ m5PuntosExtrapolados }} <span class="text-sm font-normal text-slate-600">puntos</span></div>
+                            <div class="text-[11px] text-slate-600 mt-1">
+                                Si logras una puntuación cercana, constata una agrupación y vuelo proporcional.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 6: SELECCIÓN Y HOMOGENEIZACIÓN DE FLECHAS (TEMA 27) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_SELECCION_FLECHAS && visiblePorFiltro('taller')" style="order: 4;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-teal-600 to-emerald-800 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">⚖️</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">4. Homogeneización de Flechas por Peso</h2>
+                            <p class="text-xs text-teal-100">Control de tolerancia del lote (Tema 27)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">TEMA 27</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Introduce el peso en grains de tus flechas. Identifica rápidamente las que se desvían de la media por encima del límite tolerable (±5 grains) y cómo afecta al impacto en diana.
+                    </p>
+
+                    <!-- Lista rápida de pesos de flechas -->
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                        <div v-for="(peso, index) in m6.flechas" :key="index">
+                            <label class="text-[11px] font-semibold text-slate-500 block">F{{ index + 1 }}</label>
+                            <input type="number" v-model.number="m6.flechas[index]" step="0.5" class="calc-input !p-1.5 text-center text-sm font-medium">
+                        </div>
+                    </div>
+
+                    <!-- Resultados Módulo 6 -->
+                    <div class="bg-teal-50 border border-teal-200 rounded-xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs text-slate-600 block">Peso Medio del Lote:</span>
+                                <span class="text-2xl font-bold text-teal-800">{{ m6Media }} gn</span>
+                            </div>
+                            <div>
+                                <span class="text-xs text-slate-600 block">Rango Aceptable (±5 gn):</span>
+                                <span class="text-sm font-semibold text-slate-800">{{ (Number(m6Media) - 5).toFixed(1) }} a {{ (Number(m6Media) + 5).toFixed(1) }} gn</span>
+                            </div>
+                            <div>
+                                <span class="text-xs text-slate-600 block">Flechas descartadas:</span>
+                                <span :class="m6Descartadas.length > 0 ? 'text-rose-600 font-bold' : 'text-emerald-700 font-bold'" class="text-sm">
+                                    {{ m6Descartadas.length > 0 ? m6Descartadas.join(', ') : 'Ninguna (Lote Óptimo)' }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="text-[11px] text-teal-900 bg-white/80 p-2.5 rounded border border-teal-100 space-y-1">
+                            <div>🎯 <strong>Desviación vertical esperada por cada 10 grains de diferencia:</strong></div>
+                            <div class="flex gap-4 text-slate-700">
+                                <span>A 18m: <strong>±1,55 cm</strong> de dispersión en altura</span>
+                                <span>A 30m: <strong>±5,48 cm</strong> de dispersión en altura</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gráfico Interactivo Módulo 6: Franja de Tolerancia del Lote -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <span>⚖️</span> Gráfico de Homogeneidad del Lote (±5 grains)
+                            </span>
+                            <span class="text-[11px] font-semibold text-teal-700 bg-teal-100/70 px-2 py-0.5 rounded">Media: {{ m6Media }} gn</span>
+                        </div>
+                        <svg viewBox="0 0 390 120" class="w-full h-auto overflow-visible text-[10px]">
+                            <!-- Franja sombreada de tolerancia verde (+-5 grains) -->
+                            <rect x="20" y="32" width="350" height="46" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1" />
+                            <text x="375" y="38" fill="#15803d" font-size="8">+5 gn</text>
+                            <text x="375" y="80" fill="#15803d" font-size="8">-5 gn</text>
+
+                            <!-- Línea central de media -->
+                            <line x1="20" y1="55" x2="370" y2="55" stroke="#059669" stroke-width="1.5" stroke-dasharray="3,3" />
+                            <text x="15" y="58" text-anchor="end" fill="#047857" font-weight="bold">Media</text>
+
+                            <!-- Barras / puntos para cada flecha -->
+                            <g v-for="f in m6SvgBarras" :key="f.label">
+                                <line :x1="f.x" y1="55" :x2="f.x" :y2="f.y" :stroke="f.esDescarte ? '#ef4444' : '#0d9488'" stroke-width="2" />
+                                <circle :cx="f.x" :cy="f.y" r="5" :fill="f.esDescarte ? '#ef4444' : '#0d9488'" stroke="#ffffff" stroke-width="1.5" />
+                                <text :x="f.x" y="108" text-anchor="middle" fill="#64748b" font-weight="600">{{ f.label }}</text>
+                                <text :x="f.x" :y="f.y < 55 ? f.y - 6 : f.y + 12" text-anchor="middle" :fill="f.esDescarte ? '#b91c1c' : '#0f766e'" font-size="8" font-weight="bold">{{ f.diff }}</text>
+                            </g>
+                        </svg>
+                        <div class="flex items-center justify-center gap-4 text-[10px] text-slate-500 mt-2 font-medium">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-emerald-100 border border-emerald-300 rounded inline-block"></span> Zona homogénea (±5 gn)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-rose-500 rounded-full inline-block"></span> Flecha fuera de tolerancia</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 7: ESTIMACIÓN TELEMÉTRICA DE DISTANCIAS (TEMA 70) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_ESTIMACION_DISTANCIAS && visiblePorFiltro('balistica')" style="order: 15;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-sky-600 to-blue-800 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">🔭</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">15. Estimador Telemétrico de Distancias</h2>
+                            <p class="text-xs text-sky-100">Referencias visuales en arco y prismáticos (Tema 70)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">TEMA 70</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <div class="flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
+                        <button @click="m7.modo = 'arco'" :class="m7.modo === 'arco' ? 'bg-white shadow text-sky-700' : 'text-slate-600'" class="flex-1 py-1.5 rounded-md transition text-center">Arco / Mano</button>
+                        <button @click="m7.modo = 'prismaticos'" :class="m7.modo === 'prismaticos' ? 'bg-white shadow text-sky-700' : 'text-slate-600'" class="flex-1 py-1.5 rounded-md transition text-center">Prismáticos</button>
+                        <button @click="m7.modo = 'calibrar'" :class="m7.modo === 'calibrar' ? 'bg-white shadow text-sky-700' : 'text-slate-600'" class="flex-1 py-1.5 rounded-md transition text-center">Inverso: Calibrar</button>
+                    </div>
+
+                    <!-- Modo Arco -->
+                    <div v-if="m7.modo === 'arco'" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="calc-label">Distancia Ojo-Referencia</label>
+                                <input type="number" v-model.number="m7.doCm" step="1" class="calc-input">
+                                <span class="text-[11px] text-slate-400">cm (ej: ventana 70 cm)</span>
+                            </div>
+                            <div>
+                                <label class="calc-label">Anchura de la Referencia</label>
+                                <input type="number" v-model.number="m7.hoCm" step="0.1" class="calc-input">
+                                <span class="text-[11px] text-slate-400">cm (grosor de ventana/botón)</span>
+                            </div>
+                            <div>
+                                <label class="calc-label">Tamaño que cubre el Blanco</label>
+                                <input type="number" v-model.number="m7.hBlancoCm" step="5" class="calc-input">
+                                <span class="text-[11px] text-slate-400">cm (ej: parapeto 120 cm)</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-sky-50 border border-sky-200 rounded-xl p-4">
+                            <div class="text-xs text-sky-900 font-semibold">Distancia calculada al blanco:</div>
+                            <div class="text-3xl font-extrabold text-sky-700">{{ m7DistanciaArco }} <span class="text-base font-normal text-slate-600">metros</span></div>
+                            <div class="text-[11px] text-sky-800 mt-1">Fórmula geométrica de semejanza: <code>d = (do / ho) · h</code></div>
+                        </div>
+                    </div>
+
+                    <!-- Modo Prismáticos -->
+                    <div v-if="m7.modo === 'prismaticos'" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="calc-label">Aumentos prismáticos</label>
+                                <input type="number" v-model.number="m7.aumentos" step="1" class="calc-input">
+                                <span class="text-[11px] text-slate-400">Ej: 8x o 10x</span>
+                            </div>
+                            <div>
+                                <label class="calc-label">Tamaño estimado diana / animal</label>
+                                <input type="number" v-model.number="m7.tamanoRealM" step="0.1" class="calc-input">
+                                <span class="text-[11px] text-slate-400">metros (ej: 0,8m animal)</span>
+                            </div>
+                            <div>
+                                <label class="calc-label">Fracción campo visión que llena</label>
+                                <input type="number" v-model.number="m7.fraccionCampo" step="0.1" min="0.1" max="1" class="calc-input">
+                                <span class="text-[11px] text-slate-400">1/2 = 0.5, 1/3 = 0.33</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-sky-50 border border-sky-200 rounded-xl p-4">
+                            <div class="text-xs text-sky-900 font-semibold">Distancia calculada con prismáticos:</div>
+                            <div class="text-3xl font-extrabold text-sky-700">{{ m7DistanciaPrismaticos }} <span class="text-base font-normal text-slate-600">metros</span></div>
+                            <div class="text-[11px] text-sky-800 mt-1">Fórmula: <code>d = Aumentos · Diámetro de campo cubierto</code></div>
+                        </div>
+                    </div>
+
+                    <!-- Modo Calibración Inversa (Tema 70) -->
+                    <div v-if="m7.modo === 'calibrar'" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="calc-label">Distancia conocida (d)</label>
+                                <input type="number" v-model.number="m7.distConocida" step="1" class="calc-input">
+                                <span class="text-[11px] text-slate-400">metros</span>
+                            </div>
+                            <div>
+                                <label class="calc-label">Ojo-Referencia (do)</label>
+                                <input type="number" v-model.number="m7.doCm" step="1" class="calc-input">
+                                <span class="text-[11px] text-slate-400">cm (arco/mano)</span>
+                            </div>
+                            <div>
+                                <label class="calc-label">Grosor Ref. (ho)</label>
+                                <input type="number" v-model.number="m7.hoCm" step="0.1" class="calc-input">
+                                <span class="text-[11px] text-slate-400">cm (ventana/botón)</span>
+                            </div>
+                        </div>
+                        <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <div class="text-xs text-sky-900 font-semibold">Tu referencia cubre a {{ m7.distConocida }}m:</div>
+                                <div class="text-2xl font-extrabold text-sky-700">{{ m7AnchuraCubiertaArco }} <span class="text-sm font-normal text-slate-600">cm</span></div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-sky-900 font-semibold">Campo de prismáticos ({{ m7.aumentos }}x):</div>
+                                <div class="text-2xl font-extrabold text-sky-700">{{ m7CampoPrismaticos }} <span class="text-sm font-normal text-slate-600">metros</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 8: ANALIZADOR DE TIRADAS Y NIVEL DE TIRO (TEMA 24) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_NIVEL_TIRO && visiblePorFiltro('puntuacion')" style="order: 3;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-rose-600 to-red-800 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">📈</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">3. Analizador de Tirada y Nivel de Tiro</h2>
+                            <p class="text-xs text-rose-100">Diagnóstico de niveles del I al VI (Tema 24)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">TEMA 24</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Introduce la cantidad de impactos obtenidos en cada zona en una tirada de 30 o 36 flechas (Diana de Campo 1-6 o agrupada). La app diagnostica la curva y tu nivel técnico.
+                    </p>
+
+                    <!-- Contador de flechas por zona -->
+                    <div class="grid grid-cols-4 sm:grid-cols-7 gap-2 text-center text-xs">
+                        <div class="bg-slate-50 p-2 rounded border border-slate-200">
+                            <span class="font-bold text-slate-600 block mb-1">M (Fallo)</span>
+                            <input type="number" v-model.number="m8.zonas.m" min="0" class="calc-input !p-1 text-center font-bold">
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded border border-slate-200">
+                            <span class="font-bold text-slate-600 block mb-1">Zona 1</span>
+                            <input type="number" v-model.number="m8.zonas.z1" min="0" class="calc-input !p-1 text-center font-bold">
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded border border-slate-200">
+                            <span class="font-bold text-slate-600 block mb-1">Zona 2</span>
+                            <input type="number" v-model.number="m8.zonas.z2" min="0" class="calc-input !p-1 text-center font-bold">
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded border border-slate-200">
+                            <span class="font-bold text-slate-600 block mb-1">Zona 3</span>
+                            <input type="number" v-model.number="m8.zonas.z3" min="0" class="calc-input !p-1 text-center font-bold">
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded border border-slate-200">
+                            <span class="font-bold text-slate-600 block mb-1">Zona 4</span>
+                            <input type="number" v-model.number="m8.zonas.z4" min="0" class="calc-input !p-1 text-center font-bold">
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded border border-slate-200">
+                            <span class="font-bold text-slate-600 block mb-1">Zona 5</span>
+                            <input type="number" v-model.number="m8.zonas.z5" min="0" class="calc-input !p-1 text-center font-bold">
+                        </div>
+                        <div class="bg-amber-50 p-2 rounded border border-amber-200">
+                            <span class="font-bold text-amber-700 block mb-1">Zona 6</span>
+                            <input type="number" v-model.number="m8.zonas.z6" min="0" class="calc-input !p-1 text-center font-bold !border-amber-300">
+                        </div>
+                    </div>
+
+                    <!-- Diagnóstico de nivel Módulo 8 -->
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-rose-900 font-semibold block">Diagnóstico de Nivel Técnico:</span>
+                                <span class="text-2xl font-extrabold text-rose-800">{{ m8NivelDiagnostico.nivel }}</span>
+                            </div>
+                            <div class="text-right text-xs text-slate-600">
+                                <div>Flechas contadas: <strong>{{ m8TotalFlechas }}</strong></div>
+                                <div>Puntos totales: <strong>{{ m8TotalPuntos }}</strong></div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-700 leading-relaxed bg-white/70 p-2.5 rounded border border-rose-100">
+                            {{ m8NivelDiagnostico.descripcion }}
+                        </p>
+                    </div>
+
+                    <!-- Gráfico Interactivo Módulo 8: Histograma y Curva de Nivel -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <span>📊</span> Distribución de Frecuencias y Curva de Nivel (Tema 24)
+                            </span>
+                            <span class="text-[11px] font-semibold text-rose-700 bg-rose-100/70 px-2 py-0.5 rounded">{{ m8TotalFlechas }} flechas</span>
+                        </div>
+                        <svg viewBox="0 0 380 120" class="w-full h-auto overflow-visible text-[10px]">
+                            <!-- Línea de base -->
+                            <line x1="20" y1="85" x2="365" y2="85" stroke="#cbd5e1" stroke-width="1.5" />
+
+                            <!-- Barras de frecuencia por cada zona -->
+                            <g v-for="(b, i) in m8SvgHistograma.barras" :key="b.label">
+                                <rect :x="b.x" :y="b.y" width="30" :height="b.h" rx="3"
+                                    :fill="i === 0 ? '#94a3b8' : (i <= 2 ? '#60a5fa' : (i <= 4 ? '#f59e0b' : '#eab308'))" />
+                                <text :x="b.x + 15" :y="b.y - 4" text-anchor="middle" fill="#334155" font-weight="bold">{{ b.count }}</text>
+                                <text :x="b.x + 15" y="100" text-anchor="middle" fill="#475569" font-weight="bold">{{ b.label }}</text>
+                            </g>
+
+                            <!-- Línea continua superpuesta conectando los vértices -->
+                            <path :d="m8SvgHistograma.path" fill="none" stroke="#dc2626" stroke-width="2.5" />
+                        </svg>
+                        <div class="text-[10px] text-slate-500 text-center mt-1">
+                            La forma de la curva roja define el diagnóstico: decreciente (azar), joroba central (repulsión amarillo) o creciente hacia la derecha (técnica depurada).
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 9: VENTAJA POR DIÁMETRO DE FLECHA (TEMA 64) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_DIAMETRO_FLECHA && visiblePorFiltro('puntuacion')" style="order: 13;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-fuchsia-600 to-pink-700 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">🎯</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">13. Ventaja por Diámetro de Flecha</h2>
+                            <p class="text-xs text-fuchsia-100">Cálculo de "Puntos Rayeros" (Tema 64)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">TEMA 64</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Compara el aumento del área de puntuación efectiva y los puntos estadísticos ganados por pasar de una flecha fina de carbono a un tubo de sala de máximo grosor reglamentario (23/64" - 9,13 mm).
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="calc-label">Flecha fina (diámetro)</label>
+                            <input type="number" v-model.number="m9.diametroFinaMm" step="0.1" min="4" max="9.3" class="calc-input">
+                            <span class="text-[11px] text-slate-400">mm (ej: 5.5 mm)</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Flecha gruesa (diámetro)</label>
+                            <input type="number" v-model.number="m9.diametroGruesaMm" step="0.01" min="5" max="9.3" class="calc-input">
+                            <span class="text-[11px] text-slate-400">mm (máx 9.13 mm)</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Dieces actuales (en 30 f.)</label>
+                            <input type="number" v-model.number="m9.diecesMedios" step="1" min="0" max="30" class="calc-input">
+                            <span class="text-[11px] text-slate-400">Media de 10s</span>
+                        </div>
+                    </div>
+
+                    <!-- Resultados Módulo 9 -->
+                    <div class="bg-fuchsia-50 border border-fuchsia-200 rounded-xl p-4 space-y-2">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <span class="text-[11px] text-slate-500 block">Aumento área del 10:</span>
+                                <span class="text-2xl font-bold text-fuchsia-800">+{{ m9AumentoAreaDiez }}%</span>
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-slate-500 block">Puntos extra estimados (30 flechas):</span>
+                                <span class="text-2xl font-bold text-purple-700">+{{ m9PuntosExtra30 }} pts</span>
+                            </div>
+                        </div>
+                        <div class="text-[11px] text-fuchsia-900 bg-white/80 p-2 rounded border border-fuchsia-100">
+                            📌 <strong>Conclusión de Damià:</strong> La ventaja media real en tiradas simuladas ronda ~1,3 puntos por cada 30 flechas. Recuerda que las flechas más gruesas pesan más, son menos aerodinámicas y sufren mayor rozamiento.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 10: SPINE DINÁMICO Y CÁLCULOS INVERSOS (TEMA 69) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_SPINE_DINAMICO && visiblePorFiltro('taller')" style="order: 14;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-slate-700 to-slate-900 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">📏</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">14. Spine Dinámico y Ajuste Fino</h2>
+                            <p class="text-xs text-slate-300">Cálculo directo e inverso de punta y corte (Tema 69)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">TEMA 69</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Compara el spine dinámico recomendado para tu arco frente al comportamiento real de tu flecha y calcula qué punta o longitud de corte exacta necesitas para clavarla en el centro.
+                    </p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="calc-label">Apertura (")</label>
+                            <input type="number" v-model.number="m10.apertura" step="0.25" class="calc-input">
+                            <span class="text-[11px] text-slate-400">Lc = {{ m10Lc.toFixed(2) }}"</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Potencia Real (#)</label>
+                            <input type="number" v-model.number="m10.potencia" step="0.5" class="calc-input">
+                            <span class="text-[11px] text-slate-400">libras medidas</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Spine Estático (Se)</label>
+                            <input type="number" v-model.number="m10.se" step="50" class="calc-input">
+                            <span class="text-[11px] text-slate-400">calibre del tubo</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Longitud Flecha (L)</label>
+                            <input type="number" v-model.number="m10.l" step="0.25" class="calc-input">
+                            <span class="text-[11px] text-slate-400">pulgadas totales</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">GPI del Tubo</label>
+                            <input type="number" v-model.number="m10.gpi" step="0.1" class="calc-input">
+                            <span class="text-[11px] text-slate-400">grains/pulgada</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Peso Punta (gr)</label>
+                            <input type="number" v-model.number="m10.ppunta" step="5" class="calc-input">
+                            <span class="text-[11px] text-slate-400">grains</span>
+                        </div>
+                    </div>
+
+                    <!-- Resultado directo y barra de paradoja -->
+                    <div class="bg-slate-800 text-white rounded-xl p-4 space-y-4">
+                        <div class="grid grid-cols-2 gap-3 text-center">
+                            <div class="bg-slate-700/60 p-2.5 rounded-lg border border-slate-600">
+                                <span class="text-[11px] text-slate-400 block">Sd Recomendado</span>
+                                <span class="text-2xl font-bold">{{ Math.round(m10SdRecomendado) }}</span>
+                            </div>
+                            <div class="bg-slate-700/60 p-2.5 rounded-lg border border-slate-600">
+                                <span class="text-[11px] text-slate-400 block">Sd de Tu Flecha</span>
+                                <span class="text-2xl font-bold" :class="m10Estado.color">{{ Math.round(m10SdFlecha) }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Barra visual de paradoja -->
+                        <div>
+                            <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+                                <span>← RÍGIDA (Izq.)</span>
+                                <span class="font-bold text-slate-300">{{ m10Estado.texto }}</span>
+                                <span>FLEXIBLE (Der.) →</span>
+                            </div>
+                            <div class="relative h-3 bg-slate-700 rounded-full flex items-center">
+                                <div class="absolute left-1/2 -translate-x-1/2 w-0.5 h-5 bg-slate-400"></div>
+                                <div class="absolute w-3.5 h-3.5 rounded-full border-2 border-slate-900 transition-all duration-300"
+                                     :class="m10Estado.dotBg"
+                                     :style="{ left: `calc(50% + ${m10VisualOffset}% - 7px)` }"></div>
+                            </div>
+                        </div>
+
+                        <!-- Cálculos Inversos -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-700 text-xs">
+                            <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-700">
+                                <span class="text-[11px] text-slate-400 block">Punta ideal (si L = {{ m10.l }}"):</span>
+                                <span class="text-lg font-bold" :class="m10PuntaIdeal > 0 ? 'text-amber-300' : 'text-rose-400'">
+                                    {{ m10PuntaIdeal > 0 ? m10PuntaIdeal.toFixed(1) + ' gr' : 'No viable' }}
+                                </span>
+                            </div>
+                            <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-700">
+                                <span class="text-[11px] text-slate-400 block">Corte ideal (si Punta = {{ m10.ppunta }} gr):</span>
+                                <span class="text-lg font-bold" :class="m10LongitudIdeal >= m10Lc ? 'text-cyan-300' : 'text-rose-400'">
+                                    {{ m10LongitudIdeal > 0 ? m10LongitudIdeal.toFixed(2) + '"' : 'No viable' }}
+                                </span>
+                                <span v-if="m10LongitudIdeal > 0 && m10LongitudIdeal < m10Lc" class="text-[10px] text-rose-300 block">⚠️ Menor que Lc ({{ m10Lc.toFixed(2) }}")</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 11: FOC TEÓRICO Y PESO DE PUNTA INVERSO (TEMA 12) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_FOC && visiblePorFiltro('taller')" style="order: 2;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-cyan-600 to-blue-700 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">🏹</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">2. FOC Teórico y Peso de Punta</h2>
+                            <p class="text-xs text-cyan-100">Cálculo directo e inverso (Tema 12)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">TEMA 12</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <div class="flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
+                        <button @click="m11.modo = 'foc'" :class="m11.modo === 'foc' ? 'bg-white shadow text-blue-700' : 'text-slate-600'" class="flex-1 py-1.5 rounded-md transition text-center">Calcular FOC (%)</button>
+                        <button @click="m11.modo = 'punta'" :class="m11.modo === 'punta' ? 'bg-white shadow text-blue-700' : 'text-slate-600'" class="flex-1 py-1.5 rounded-md transition text-center">Inverso: Punta para FOC deseado</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="calc-label">Peso del Tubo (gn)</label>
+                            <input type="number" v-model.number="m11.tubo" class="calc-input">
+                        </div>
+                        <div>
+                            <label class="calc-label">Plumas + Wrap (gn)</label>
+                            <input type="number" v-model.number="m11.plumas" class="calc-input">
+                        </div>
+                        <div>
+                            <label class="calc-label">Culatín + Inserto tras. (gn)</label>
+                            <input type="number" v-model.number="m11.culatin" class="calc-input">
+                        </div>
+                        <div v-if="m11.modo === 'foc'">
+                            <label class="calc-label">Punta + Inserto del. (gn)</label>
+                            <input type="number" v-model.number="m11.punta" class="calc-input">
+                        </div>
+                        <div v-else>
+                            <label class="calc-label">FOC Deseado (%)</label>
+                            <input type="number" v-model.number="m11.focDeseado" step="0.5" class="calc-input">
+                        </div>
+                    </div>
+
+                    <div v-if="m11.modo === 'foc'" class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                        <div class="text-xs text-blue-900 font-semibold">Tu FOC Teórico es:</div>
+                        <div class="flex items-baseline justify-between">
+                            <span class="text-3xl font-extrabold text-blue-700">{{ m11FocCalculado }}%</span>
+                            <span class="text-xs text-slate-600">Peso total: <strong>{{ m11PesoTotal }} gn</strong></span>
+                        </div>
+                    </div>
+                    <div v-else class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+                        <div class="text-xs text-emerald-900 font-semibold">Peso frontal requerido (Punta + Inserto):</div>
+                        <div class="text-3xl font-extrabold text-emerald-700">{{ m11PuntaRequerida }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 12: POTENCIA REAL Y ELECCIÓN DE PALAS (TEMA 10) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_POTENCIA_ARCO && visiblePorFiltro('taller')" style="order: 1;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-purple-600 to-indigo-700 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">💪</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">1. Potencia Real y Elección de Palas</h2>
+                            <p class="text-xs text-purple-100">Cálculo directo e inverso según cuerpo y apertura (Tema 10)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">TEMA 10</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <div class="flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
+                        <button @click="m12.modo = 'real'" :class="m12.modo === 'real' ? 'bg-white shadow text-purple-700' : 'text-slate-600'" class="flex-1 py-1.5 rounded-md transition text-center">Calcular Potencia Real</button>
+                        <button @click="m12.modo = 'nominal'" :class="m12.modo === 'nominal' ? 'bg-white shadow text-purple-700' : 'text-slate-600'" class="flex-1 py-1.5 rounded-md transition text-center">Inverso: Palas a Comprar</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div v-if="m12.modo === 'real'">
+                            <label class="calc-label">Potencia Nominal Palas (#)</label>
+                            <input type="number" v-model.number="m12.pNominal" class="calc-input">
+                        </div>
+                        <div v-else>
+                            <label class="calc-label">Potencia Real Deseada (#)</label>
+                            <input type="number" v-model.number="m12.pDeseada" class="calc-input">
+                        </div>
+                        <div>
+                            <label class="calc-label">Cuerpo Nominal (")</label>
+                            <input type="number" v-model.number="m12.cNominal" class="calc-input">
+                        </div>
+                        <div>
+                            <label class="calc-label">Cuerpo Actual (")</label>
+                            <input type="number" v-model.number="m12.cActual" class="calc-input">
+                        </div>
+                        <div>
+                            <label class="calc-label">Tu Apertura (")</label>
+                            <input type="number" v-model.number="m12.apertura" step="0.5" class="calc-input">
+                        </div>
+                    </div>
+
+                    <div v-if="m12.modo === 'real'" class="bg-purple-50 border border-purple-200 rounded-xl p-4">
+                        <div class="text-xs text-purple-900 font-semibold">Potencia Real Estimada en dedos:</div>
+                        <div class="text-3xl font-extrabold text-purple-700">{{ m12PotenciaReal }} #</div>
+                    </div>
+                    <div v-else class="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+                        <div class="text-xs text-indigo-900 font-semibold">Potencia Nominal de Palas recomendada:</div>
+                        <div class="text-3xl font-extrabold text-indigo-700">{{ m12PotenciaNominal }} #</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 13: CONVERSOR DE MEDIDAS DE ARQUERÍA (ANEXO 4) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_CONVERSOR && visiblePorFiltro('taller')" style="order: 16;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-orange-500 to-amber-600 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">🔄</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">16. Conversor de Medidas de Arquería</h2>
+                            <p class="text-xs text-orange-100">Conversión bidireccional instantánea (Anexo 4)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">ANEXO 4</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <div class="bg-orange-50/70 p-4 rounded-xl border border-orange-200">
+                            <span class="text-xs font-bold text-orange-900 block mb-2">Longitud: Pulgadas ↔ Centímetros</span>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="calc-label">Pulgadas (")</label>
+                                    <input type="number" :value="m13.pulgadas" @input="m13UpdateIn($event.target.value)" step="0.25" class="calc-input">
+                                </div>
+                                <div>
+                                    <label class="calc-label">Centímetros (cm)</label>
+                                    <input type="number" :value="m13.cm" @input="m13UpdateCm($event.target.value)" step="0.5" class="calc-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-amber-50/70 p-4 rounded-xl border border-amber-200">
+                            <span class="text-xs font-bold text-amber-900 block mb-2">Peso: Grains ↔ Gramos</span>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="calc-label">Grains (gn)</label>
+                                    <input type="number" :value="m13.grains" @input="m13UpdateGn($event.target.value)" step="5" class="calc-input">
+                                </div>
+                                <div>
+                                    <label class="calc-label">Gramos (g)</label>
+                                    <input type="number" :value="m13.gramos" @input="m13UpdateGr($event.target.value)" step="0.5" class="calc-input">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded border border-slate-200">
+                        1" = 2,54 cm · 1 gramo = 15,4324 grains · 1 libra (#) = 0,4536 kg
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 14: CAMPO DE TIRO VIRTUAL (TEMA 33) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_CAMPO_VIRTUAL && visiblePorFiltro('puntuacion')" style="order: 6;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-lime-600 to-emerald-700 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">🏠</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">6. Campo de Tiro Virtual</h2>
+                            <p class="text-xs text-lime-100">Simula distancias largas en espacios cortos (Tema 33)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">TEMA 33</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <div class="flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
+                        <button @click="m14.modo = 'distancia'" :class="m14.modo === 'distancia' ? 'bg-white shadow text-emerald-700' : 'text-slate-600'" class="flex-1 py-1.5 rounded-md transition text-center">Calcular Distancia de Entreno</button>
+                        <button @click="m14.modo = 'diana'" :class="m14.modo === 'diana' ? 'bg-white shadow text-emerald-700' : 'text-slate-600'" class="flex-1 py-1.5 rounded-md transition text-center">Inverso: Tamaño de Diana</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="calc-label">Distancia real a emular (D)</label>
+                            <input type="number" v-model.number="m14.distReal" step="1" class="calc-input">
+                            <span class="text-[11px] text-slate-400">metros</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Diana real (D2)</label>
+                            <input type="number" v-model.number="m14.dianaRealCm" step="5" class="calc-input">
+                            <span class="text-[11px] text-slate-400">cm (ej: 80 cm)</span>
+                        </div>
+                        <div v-if="m14.modo === 'distancia'">
+                            <label class="calc-label">Tu diana disponible (D1)</label>
+                            <input type="number" v-model.number="m14.dianaDispCm" step="5" class="calc-input">
+                            <span class="text-[11px] text-slate-400">cm (ej: 40 cm)</span>
+                        </div>
+                        <div v-else>
+                            <label class="calc-label">Tu espacio disponible (d)</label>
+                            <input type="number" v-model.number="m14.distDisp" step="0.5" class="calc-input">
+                            <span class="text-[11px] text-slate-400">metros</span>
+                        </div>
+                    </div>
+
+                    <!-- Altura del Spot / Pin -->
+                    <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <div>
+                            <label class="calc-label">Altura de tu ojo (AO)</label>
+                            <input type="number" v-model.number="m14.alturaOjoM" step="0.05" class="calc-input">
+                            <span class="text-[11px] text-slate-400">metros (ej: 1.60 m)</span>
+                        </div>
+                        <div>
+                            <label class="calc-label">Altura centro blanco real (AB)</label>
+                            <input type="number" v-model.number="m14.alturaBlancoM" step="0.05" class="calc-input">
+                            <span class="text-[11px] text-slate-400">metros (estándar: 1.30 m)</span>
+                        </div>
+                    </div>
+
+                    <!-- Resultados Módulo 14 -->
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div v-if="m14.modo === 'distancia'">
+                                <span class="text-xs text-emerald-900 font-semibold block">Coloca tu diana de {{ m14.dianaDispCm }} cm a:</span>
+                                <span class="text-3xl font-extrabold text-emerald-700">{{ m14DistanciaEntreno }} <span class="text-base font-normal text-slate-600">metros</span></span>
+                            </div>
+                            <div v-else>
+                                <span class="text-xs text-emerald-900 font-semibold block">Recorta/imprime una diana de:</span>
+                                <span class="text-3xl font-extrabold text-emerald-700">{{ m14DianaEquivalente }} <span class="text-base font-normal text-slate-600">cm</span></span>
+                            </div>
+                            <div>
+                                <span class="text-xs text-emerald-900 font-semibold block">Altura exacta del Spot/Pin (AS):</span>
+                                <span class="text-3xl font-extrabold text-teal-700">{{ m14AlturaSpot }} <span class="text-base font-normal text-slate-600">m</span></span>
+                            </div>
+                        </div>
+                        <div class="text-[11px] text-emerald-900 bg-white/80 p-2 rounded border border-emerald-100">
+                            📌 Coloca el pin/spot a <strong>{{ m14AlturaSpot }} m</strong> del suelo para mantener la misma inclinación de arco y visor que a {{ m14.distReal }} m.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 15: CURVA DE POTENCIA Y TRAPECIOS (TEMA 50) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_CURVA_POTENCIA && visiblePorFiltro('taller')" style="order: 10;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-amber-500 to-red-600 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">📈</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">10. Curva de Potencia (Trapecios)</h2>
+                            <p class="text-xs text-amber-100">Energía acumulada real vs lineal (Tema 50)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">TEMA 50</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <!-- Presets de arcos reales del Tema 50 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-semibold text-slate-600">Ejemplos reales:</span>
+                        <div class="flex gap-1.5">
+                            <button @click="m15CargarPreset('recurvo')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 font-medium transition">Recurvo 30#</button>
+                            <button @click="m15CargarPreset('longbow')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 font-medium transition">Longbow 30#</button>
+                            <button @click="m15CargarPreset('compuesto')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 font-medium transition">Compuesto 55#</button>
+                        </div>
+                    </div>
+
+                    <!-- Tabla compacta editable de puntos (Xi, Fi) -->
+                    <div class="max-h-40 overflow-y-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-xs text-center">
+                            <thead class="bg-slate-50 text-slate-600 sticky top-0">
+                                <tr>
+                                    <th class="py-1.5 px-2">Apertura X (")</th>
+                                    <th class="py-1.5 px-2">Fuerza F (#)</th>
+                                    <th class="py-1.5 px-2 w-10"></th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr v-for="(pt, idx) in m15.puntos" :key="idx">
+                                    <td class="p-1"><input type="number" v-model.number="pt.x" step="0.5" class="calc-input !py-1 text-center text-xs"></td>
+                                    <td class="p-1"><input type="number" v-model.number="pt.f" step="0.5" class="calc-input !py-1 text-center text-xs"></td>
+                                    <td class="p-1">
+                                        <button v-if="m15.puntos.length > 2" @click="m15.puntos.splice(idx, 1)" class="text-rose-500 hover:text-rose-700 font-bold">×</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button @click="m15AgregarPunto" class="text-xs text-amber-700 hover:text-amber-900 font-semibold self-start">+ Añadir punto de medida</button>
+
+                    <!-- Resultados Módulo 15 -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 grid grid-cols-3 gap-2 text-center">
+                        <div>
+                            <span class="text-[11px] text-slate-500 block">Ea Real (Trapecios)</span>
+                            <span class="text-xl font-extrabold text-amber-700">{{ m15EaReal }} J</span>
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-slate-500 block">Ea Lineal (½ P·x)</span>
+                            <span class="text-xl font-bold text-slate-700">{{ m15EaLineal }} J</span>
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-slate-500 block">Ganancia Diseño</span>
+                            <span class="text-xl font-bold" :class="parseFloat(m15DiferenciaPct) >= 0 ? 'text-emerald-700' : 'text-rose-600'">
+                                {{ parseFloat(m15DiferenciaPct) > 0 ? '+' : '' }}{{ m15DiferenciaPct }}%
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Gráfico SVG Curva de Potencia -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <svg viewBox="0 0 380 120" class="w-full h-auto overflow-visible text-[9px]">
+                            <line x1="35" y1="95" x2="365" y2="95" stroke="#cbd5e1" stroke-width="1" />
+                            <line x1="35" y1="15" x2="35" y2="95" stroke="#cbd5e1" stroke-width="1" />
+                            <!-- Área bajo la curva -->
+                            <path :d="m15Svg.area" fill="#fde68a" opacity="0.55" />
+                            <!-- Aproximación lineal (punteada) -->
+                            <line :x1="m15Svg.xMin" :y1="m15Svg.yBase" :x2="m15Svg.xMax" :y2="m15Svg.yEnd" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3" />
+                            <!-- Curva real -->
+                            <path :d="m15Svg.line" fill="none" stroke="#d97706" stroke-width="2.5" />
+                            <text x="35" y="109" text-anchor="middle" fill="#64748b">{{ m15Svg.labelMin }}"</text>
+                            <text x="365" y="109" text-anchor="middle" fill="#64748b">{{ m15Svg.labelMax }}"</text>
+                            <text x="30" y="20" text-anchor="end" fill="#64748b">{{ m15Svg.labelFMax }}#</text>
+                        </svg>
+                        <div class="text-[10px] text-slate-500 text-center mt-1">
+                            Área amarilla = Energía real almacenada · Línea punteada = Aproximación lineal
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- MÓDULO 16: POTENCIA ESPERADA POR TIPO DE ARCO (TEMA 52) -->
+            <!-- =============================================================== -->
+            <div v-if="modules.MODULE_POTENCIA_CURVA && visiblePorFiltro('taller')" style="order: 11;" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-stone-700 to-amber-800 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="card-header-icon bg-white/20">🏹</span>
+                        <div>
+                            <h2 class="font-bold text-lg leading-tight">11. Potencia Esperada por Curva (K)</h2>
+                            <p class="text-xs text-stone-200">Ajuste preciso Longbow / Recurvo (Tema 52)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">TEMA 52</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <div class="flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
+                        <button @click="m16.modo = 'directo'" :class="m16.modo === 'directo' ? 'bg-white shadow text-amber-800' : 'text-slate-600'" class="flex-1 py-1.5 rounded-md transition text-center">Calcular Potencia Esperada</button>
+                        <button @click="m16.modo = 'inverso'" :class="m16.modo === 'inverso' ? 'bg-white shadow text-amber-800' : 'text-slate-600'" class="flex-1 py-1.5 rounded-md transition text-center">Inverso: Arco a Comprar</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="calc-label">Tipo de Arco</label>
+                            <select v-model="m16.tipo" class="calc-input">
+                                <option value="longbow">Longbow</option>
+                                <option value="recurvo">Recurvo</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="calc-label">Tu Apertura (A)</label>
+                            <input type="number" v-model.number="m16.apertura" step="0.5" min="18" max="33" class="calc-input">
+                            <span class="text-[11px] text-slate-400">Factor K aplicado: <strong>{{ m16FactorK }}</strong></span>
+                        </div>
+                        <div v-if="m16.modo === 'directo'">
+                            <label class="calc-label">Potencia Nominal 28" (#)</label>
+                            <input type="number" v-model.number="m16.pNominal" step="1" class="calc-input">
+                        </div>
+                        <div v-else>
+                            <label class="calc-label">Potencia Deseada (#)</label>
+                            <input type="number" v-model.number="m16.pDeseada" step="1" class="calc-input">
+                        </div>
+                    </div>
+
+                    <div v-if="m16.modo === 'directo'" class="bg-stone-50 border border-stone-200 rounded-xl p-4 space-y-2">
+                        <div class="text-xs text-stone-700 font-semibold">Potencia Esperada a {{ m16.apertura }}" ({{ m16.tipo === 'longbow' ? 'Longbow' : 'Recurvo' }}):</div>
+                        <div class="text-3xl font-extrabold text-amber-800">{{ m16PotenciaEsperada }} #</div>
+                        <div class="text-[11px] text-stone-600">
+                            Fórmula Tema 52: <code>Pe = P + (P/20) · (A - 28) · K</code> (variación: {{ m16Variacion }} #)
+                        </div>
+                    </div>
+                    <div v-else class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
+                        <div class="text-xs text-amber-900 font-semibold">Potencia Nominal a 28" recomendada a comprar:</div>
+                        <div class="text-3xl font-extrabold text-amber-800">{{ m16PotenciaNominalInversa }} #</div>
+                        <div class="text-[11px] text-amber-900">
+                            Para obtener <strong>{{ m16.pDeseada }} #</strong> reales a <strong>{{ m16.apertura }}"</strong> de apertura (K = {{ m16FactorK }}).
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- PIE DE PÁGINA -->
+        <footer class="mt-12 text-center text-xs text-slate-500 pb-8">
+            <p>Calculadoras Avanzadas de Tiro con Arco · Material recopilado y formulado a partir de los apuntes de <strong>Damià Juan Ramis</strong>.</p>
+            <p class="mt-1">Control de activación de módulos gestionado a través de <code>.env</code></p>
+        </footer>
+
+    </div>
+
+    <!-- LÓGICA VUE 3 CON PARSER .ENV -->
+    <script>
+        const { createApp, ref, computed, onMounted } = Vue;
+
+        createApp({
+            setup() {
+                // Estado por defecto de los módulos
+                const modules = ref({
+                    MODULE_VELOCIDAD_CAIDA: true,
+                    MODULE_TIRO_PENDIENTE: true,
+                    MODULE_GAP_TEORICO: true,
+                    MODULE_DINAMICA_FLECHA: true,
+                    MODULE_PUNTUACION_ESPERADA: true,
+                    MODULE_SELECCION_FLECHAS: true,
+                    MODULE_ESTIMACION_DISTANCIAS: true,
+                    MODULE_NIVEL_TIRO: true,
+                    MODULE_DIAMETRO_FLECHA: true,
+                    MODULE_SPINE_DINAMICO: true,
+                    MODULE_FOC: true,
+                    MODULE_POTENCIA_ARCO: true,
+                    MODULE_CONVERSOR: true,
+                    MODULE_CAMPO_VIRTUAL: true,
+                    MODULE_CURVA_POTENCIA: true,
+                    MODULE_POTENCIA_CURVA: true
+                });
+
+                const envSource = ref('Cargando...');
+                const filtro = ref('todos');
+                const mostrarConfigEnv = ref(false);
+
+                // Función para parsear texto de archivo .env
+                const parseEnvText = (text) => {
+                    const lines = text.split(/\r?\n/);
+                    lines.forEach(line => {
+                        const trimmed = line.trim();
+                        if (!trimmed || trimmed.startsWith('#')) return;
+                        const match = trimmed.match(/^([A-Za-z0-9_]+)\s*=\s*(.*)$/);
+                        if (match) {
+                            const key = match[1];
+                            const val = match[2].trim().toLowerCase();
+                            if (key in modules.value) {
+                                modules.value[key] = (val === 'true' || val === '1' || val === 'yes');
+                            }
+                        }
+                    });
+                };
+
+                // Cargar .env por fetch o fallback a env.js
+                onMounted(async () => {
+                    let cargadoViaFetch = false;
+                    try {
+                        // Intenta cargar el archivo .env de la carpeta actual o superior
+                        const res = await fetch('.env');
+                        if (res.ok) {
+                            const text = await res.text();
+                            parseEnvText(text);
+                            cargadoViaFetch = true;
+                            envSource.value = 'Archivo .env local';
+                        }
+                    } catch (e) {
+                        // Puede fallar si se abre por file:/// debido a políticas CORS
+                    }
+
+                    if (!cargadoViaFetch) {
+                        // Si existe window.__ENV__ cargado vía env.js
+                        if (window.__ENV__) {
+                            Object.assign(modules.value, window.__ENV__);
+                            envSource.value = 'env.js (respaldo directo)';
+                        } else {
+                            envSource.value = 'Valores por defecto';
+                        }
+                    }
+                });
+
+                const activeModulesCount = computed(() => {
+                    return Object.values(modules.value).filter(Boolean).length;
+                });
+
+                const visiblePorFiltro = (categoria) => {
+                    if (filtro.value === 'todos') return true;
+                    if (filtro.value === 'balistica') return ['balistica'].includes(categoria);
+                    if (filtro.value === 'taller') return ['taller'].includes(categoria);
+                    if (filtro.value === 'puntuacion') return ['puntuacion'].includes(categoria);
+                    return true;
+                };
+
+                const activarTodos = (estado) => {
+                    for (const k in modules.value) {
+                        modules.value[k] = estado;
+                    }
+                };
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 1 (VELOCIDAD POR CAÍDA)
+                // -------------------------------------------------------------
+                const m1 = ref({
+                    modo: 'velocidad',
+                    distancia: 18,
+                    caidaCm: 60,
+                    velocidadInput: 50
+                });
+
+                const m1CaidaInversaCm = computed(() => {
+                    const x = m1.value.distancia || 0;
+                    const vo = m1.value.velocidadInput || 0;
+                    if (x <= 0 || vo <= 0) return '0.0';
+                    const caidaM = 0.5 * 9.8 * Math.pow(x / vo, 2);
+                    return (caidaM * 100).toFixed(1);
+                });
+
+                const m1VelocidadMs = computed(() => {
+                    const x = m1.value.distancia || 0;
+                    const caidaM = (m1.value.caidaCm || 0) / 100;
+                    if (x <= 0 || caidaM <= 0) return '0.00';
+                    const g = 9.8;
+                    // Vo = x * sqrt(g / (2 * caida))
+                    const vo = x * Math.sqrt(g / (2 * caidaM));
+                    return vo.toFixed(2);
+                });
+
+                const m1VelocidadFps = computed(() => {
+                    const ms = parseFloat(m1VelocidadMs.value) || 0;
+                    return (ms * 3.28084).toFixed(1);
+                });
+
+                const m1VelocidadKmh = computed(() => {
+                    const ms = parseFloat(m1VelocidadMs.value) || 0;
+                    return (ms * 3.6).toFixed(1);
+                });
+
+                // SVG Módulo 1: Curva de Caída
+                const m1SvgCurva = (vo) => {
+                    if (!vo || vo <= 0) return '';
+                    let d = '';
+                    const distancias = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+                    distancias.forEach((dist, idx) => {
+                        const caidaCm = (0.5 * 9.8 * Math.pow(dist / vo, 2)) * 100;
+                        const x = 45 + ((dist - 10) / 10) * 340;
+                        const y = 20 + Math.min(90, (caidaCm / 100) * 90);
+                        d += (idx === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+                    });
+                    return d;
+                };
+
+                const m1SvgPuntoMedido = computed(() => {
+                    const dist = Math.max(10, Math.min(20, m1.value.distancia || 18));
+                    const caida = Math.min(100, m1.value.caidaCm || 60);
+                    const x = 45 + ((dist - 10) / 10) * 340;
+                    const y = 20 + (caida / 100) * 90;
+                    return { x, y };
+                });
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 2 (TIRO EN PENDIENTE)
+                // -------------------------------------------------------------
+                const m2 = ref({
+                    distancia: 25,
+                    angulo: 20,
+                    velocidad: 50
+                });
+
+                const m2DistanciaHorizontal = computed(() => {
+                    const d = m2.value.distancia || 0;
+                    const rad = ((m2.value.angulo || 0) * Math.PI) / 180;
+                    return (d * Math.cos(rad)).toFixed(2);
+                });
+
+                const m2TiempoVuelo = computed(() => {
+                    const d = m2.value.distancia || 0;
+                    const v = m2.value.velocidad || 50;
+                    const rad = ((m2.value.angulo || 0) * Math.PI) / 180;
+                    const vox = v * Math.cos(rad);
+                    if (vox <= 0) return '0.00';
+                    return (d / vox).toFixed(3);
+                });
+
+                const m2CaidaCm = computed(() => {
+                    const t = parseFloat(m2TiempoVuelo.value) || 0;
+                    const g = 9.8;
+                    const caida = 0.5 * g * t * t;
+                    return (caida * 100).toFixed(1);
+                });
+
+                // SVG Módulo 2: Trayectoria Balística en Pendiente
+                const m2SvgTrayectoria = computed(() => {
+                    const angulo = m2.value.angulo || 0;
+                    const dist = m2.value.distancia || 25;
+                    const tTotal = parseFloat(m2TiempoVuelo.value) || 0.5;
+
+                    const x0 = 40, y0 = 85;
+                    const rad = (angulo * Math.PI) / 180;
+                    const xBlanco = 350;
+                    const yBlanco = Math.max(25, Math.min(105, y0 - Math.tan(rad) * 55));
+
+                    let path = `M ${x0} ${y0}`;
+                    const steps = 20;
+                    for (let i = 1; i <= steps; i++) {
+                        const frac = i / steps;
+                        const t = frac * tTotal;
+                        const x = x0 + frac * (xBlanco - x0);
+                        const subidaVisual = frac * (y0 - yBlanco);
+                        const caidaRelativa = (0.5 * 9.8 * t * t) * (40 / Math.max(0.1, parseFloat(m2CaidaCm.value) / 100));
+                        const y = y0 - subidaVisual + Math.min(35, caidaRelativa);
+                        path += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+                    }
+
+                    return {
+                        x0, y0,
+                        xBlanco, yBlanco,
+                        path
+                    };
+                });
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 3 (GAP TEÓRICO)
+                // -------------------------------------------------------------
+                const m3 = ref({
+                    velocidad: 50,
+                    docCm: 6,
+                    longitudIn: 30,
+                    distancia: 20,
+                    h0: 1.62,
+                    h: 1.35
+                });
+
+                const m3GammaGrados = computed(() => {
+                    const docM = (m3.value.docCm || 6) / 100;
+                    const lM = (m3.value.longitudIn || 30) * 0.0254;
+                    const gammaRad = Math.atan(docM / lM);
+                    return (gammaRad * 180 / Math.PI).toFixed(2);
+                });
+
+                const m3AlfaGrados = computed(() => {
+                    const d = m3.value.distancia || 20;
+                    const v = m3.value.velocidad || 50;
+                    const ho = m3.value.h0;
+                    const h = m3.value.h;
+                    const g = 9.8;
+
+                    const A = (0.5 * g * d * d) / (v * v);
+                    const B = -d;
+                    const C = h - ho + A;
+                    const DIS = B * B - 4 * A * C;
+                    if (DIS < 0) return '0.00';
+                    const tanAlfa = (-B - Math.sqrt(DIS)) / (2 * A);
+                    const alfaRad = Math.atan(tanAlfa);
+                    return (alfaRad * 180 / Math.PI).toFixed(2);
+                });
+
+                const m3CalcularGap = (distanciaMetros) => {
+                    const d = distanciaMetros;
+                    if (d <= 0.2) return '8.0';
+                    const v = m3.value.velocidad || 50;
+                    const docM = (m3.value.docCm || 6) / 100;
+                    const lM = (m3.value.longitudIn || 30) * 0.0254;
+                    const ho = m3.value.h0;
+                    const h = m3.value.h;
+                    const g = 9.8;
+
+                    const gammaRad = Math.atan(docM / lM);
+                    const A = (0.5 * g * d * d) / (v * v);
+                    const B = -d;
+                    const C = h - ho + A;
+                    const DIS = B * B - 4 * A * C;
+                    if (DIS < 0 || A <= 0.00001) return '8.0';
+                    const tanAlfa = (-B - Math.sqrt(DIS)) / (2 * A);
+                    const alfaRad = Math.atan(tanAlfa);
+                    const betaRad = alfaRad - gammaRad;
+
+                    // GAP = ho + doc*cos(alfa) + (d + doc*sen(alfa))*tan(beta) - h
+                    const gapM = ho + docM * Math.cos(alfaRad) + (d + docM * Math.sin(alfaRad)) * Math.tan(betaRad) - h;
+                    if (isNaN(gapM)) return '8.0';
+                    return (gapM * 100).toFixed(1);
+                };
+
+                const m3GapCalculado = computed(() => {
+                    return m3CalcularGap(m3.value.distancia);
+                });
+
+                // SVG Módulo 3: Curva de GAP 0m a 50m
+                const m3ZeroDistance = computed(() => {
+                    for (let d = 5; d <= 50; d += 0.5) {
+                        const gap = parseFloat(m3CalcularGap(d));
+                        if (gap >= 0) return d.toFixed(1);
+                    }
+                    return '38.0';
+                });
+
+                const m3SvgCurvaGap = computed(() => {
+                    let dStr = '';
+                    for (let d = 0; d <= 50; d += 2) {
+                        const gap = parseFloat(m3CalcularGap(d));
+                        const x = 35 + (d / 50) * 370;
+                        // GAP = 0 en Y = 70. Escala: 1 cm = 0.4 px
+                        const y = 70 - gap * 0.4;
+                        const clampedY = Math.max(15, Math.min(125, y));
+                        dStr += (d === 0 ? `M ${x.toFixed(1)} ${clampedY.toFixed(1)}` : ` L ${x.toFixed(1)} ${clampedY.toFixed(1)}`);
+                    }
+                    return dStr;
+                });
+
+                const m3SvgPuntoActual = computed(() => {
+                    const d = Math.max(0, Math.min(50, m3.value.distancia || 20));
+                    const gap = parseFloat(m3GapCalculado.value) || 0;
+                    const x = 35 + (d / 50) * 370;
+                    const y = Math.max(15, Math.min(125, 70 - gap * 0.4));
+                    return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
+                });
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 4 (DINÁMICA, ENERGÍA, ATA)
+                // -------------------------------------------------------------
+                const m4 = ref({
+                    potencia: 36,
+                    apertura: 29,
+                    fistmelle: 8.5,
+                    pesoFlecha: 350,
+                    velocidadMedida: 50,
+                    potenciaDestino: 40
+                });
+
+                const m4EficienciaReal = computed(() => {
+                    const ea = parseFloat(m4EnergiaAcumulada.value) || 0;
+                    const v = m4.value.velocidadMedida || 0;
+                    const mKg = (m4.value.pesoFlecha || 350) * 0.00006479891;
+                    if (ea <= 0 || v <= 0 || mKg <= 0) return '0.00';
+                    const ecReal = 0.5 * mKg * v * v;
+                    return (ecReal / ea).toFixed(3);
+                });
+
+                const m4RendimientoReal = computed(() => {
+                    return (parseFloat(m4EficienciaReal.value) * 100).toFixed(1);
+                });
+
+                const m4PesoEquivalenteRasante = computed(() => {
+                    const p1 = m4.value.potencia || 0;
+                    const p2 = m4.value.potenciaDestino || 0;
+                    const m1 = m4.value.pesoFlecha || 0;
+                    if (p1 <= 0 || p2 <= 0 || m1 <= 0) return '0.0';
+                    // m1/p1 = m2/p2 => m2 = m1 * (p2 / p1)
+                    return (m1 * (p2 / p1)).toFixed(1);
+                });
+
+                const m4MinimoATA = computed(() => {
+                    return (m4.value.potencia || 0) * 9;
+                });
+
+                const m4EnergiaAcumulada = computed(() => {
+                    // Ea = 0.5 * P * x * 0.112908 (en Julios)
+                    // x = Apertura - fistmelle - 1.75
+                    const P = m4.value.potencia || 0;
+                    const x = (m4.value.apertura || 28) - (m4.value.fistmelle || 8) - 1.75;
+                    if (x <= 0) return '0.00';
+                    const Ea = 0.5 * P * x * 0.112908;
+                    return Ea.toFixed(2);
+                });
+
+                const m4VelocidadCalculada = computed(() => {
+                    // Modelo de regresión lineal empírica de Damià: v(m) = a*m + b
+                    // Típicamente a ~ -0.0511 m/(gn*s) y b ~ 68.55 m/s para arco de 36#
+                    const m = m4.value.pesoFlecha || 350;
+                    const P = m4.value.potencia || 36;
+                    // Escala empírica estimada según potencia
+                    const factorP = Math.sqrt(P / 36);
+                    const v = ((-0.0511 * m) + 68.55) * factorP;
+                    return Math.max(0, v).toFixed(2);
+                });
+
+                const m4EnergiaCinetica = computed(() => {
+                    // Ec = 0.5 * masa_kg * v^2
+                    const mKg = (m4.value.pesoFlecha || 350) * 0.00006479891;
+                    const v = parseFloat(m4VelocidadCalculada.value) || 0;
+                    const Ec = 0.5 * mKg * v * v;
+                    return Ec.toFixed(2);
+                });
+
+                const m4Momentum = computed(() => {
+                    // M = m_kg * v (kg * m / s)
+                    const mKg = (m4.value.pesoFlecha || 350) * 0.00006479891;
+                    const v = parseFloat(m4VelocidadCalculada.value) || 0;
+                    return (mKg * v).toFixed(2);
+                });
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 5 (PUNTUACIÓN ESPERADA)
+                // -------------------------------------------------------------
+                const m5 = ref({
+                    modo: 'equivalencia',
+                    sentido: 'campo_a_olimpica',
+                    nFlechas: 36,
+                    puntosCampo: 160,
+                    puntosOlimpicaInput: 284,
+                    d1: 12,
+                    dd1: 40,
+                    d2: 18,
+                    dd2: 40,
+                    tipoDiana: 'campo',
+                    p1: 120
+                });
+
+                const m5PuntosCampoInverso = computed(() => {
+                    // Pc = 0.5 * (Po + n)
+                    const n = m5.value.nFlechas || 36;
+                    const Po = m5.value.puntosOlimpicaInput || 0;
+                    return Math.max(0, Math.round(0.5 * (Po + n)));
+                });
+
+                const m5PuntosOlimpica = computed(() => {
+                    // Po = 2 * Pc - n
+                    const n = m5.value.nFlechas || 36;
+                    const Pc = m5.value.puntosCampo || 0;
+                    return Math.max(0, Math.round(2 * Pc - n));
+                });
+
+                const m5PuntosExtrapolados = computed(() => {
+                    const n = m5.value.nFlechas || 36;
+                    const d1 = m5.value.d1 || 12;
+                    const dd1 = m5.value.dd1 || 40;
+                    const d2 = m5.value.d2 || 18;
+                    const dd2 = m5.value.dd2 || 40;
+                    const p1 = m5.value.p1 || 100;
+                    const K = m5.value.tipoDiana === 'campo' ? 6 : 11;
+
+                    // P2 = K*n - ((d2 * dd1) / (d1 * dd2)) * (K*n - p1)
+                    const factor = (d2 * dd1) / (d1 * dd2);
+                    const p2 = (K * n) - factor * ((K * n) - p1);
+                    return Math.max(0, Math.round(p2));
+                });
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 6 (HOMOGENEIZACIÓN DE FLECHAS)
+                // -------------------------------------------------------------
+                const m6 = ref({
+                    flechas: [340, 341.5, 339, 340.5, 342, 346, 339.5, 340, 341, 338, 340, 340.5]
+                });
+
+                const m6Media = computed(() => {
+                    const arr = m6.value.flechas.filter(x => typeof x === 'number' && !isNaN(x));
+                    if (arr.length === 0) return 0;
+                    const sum = arr.reduce((a, b) => a + b, 0);
+                    return (sum / arr.length).toFixed(1);
+                });
+
+                const m6Descartadas = computed(() => {
+                    const media = parseFloat(m6Media.value) || 0;
+                    const fuera = [];
+                    m6.value.flechas.forEach((p, idx) => {
+                        if (typeof p === 'number' && !isNaN(p)) {
+                            if (Math.abs(p - media) > 5) {
+                                fuera.push(`F${idx + 1} (${p} gn)`);
+                            }
+                        }
+                    });
+                    return fuera;
+                });
+
+                // SVG Módulo 6: Gráfico de Tolerancia del Lote
+                const m6SvgBarras = computed(() => {
+                    const media = parseFloat(m6Media.value) || 340;
+                    return m6.value.flechas.map((p, idx) => {
+                        const val = typeof p === 'number' && !isNaN(p) ? p : media;
+                        const diff = val - media;
+                        const esDescarte = Math.abs(diff) > 5;
+                        const x = 32 + idx * 28;
+                        const y = 55 - diff * 3.5;
+                        return {
+                            x,
+                            y: Math.max(15, Math.min(95, y)),
+                            val,
+                            diff: diff > 0 ? `+${diff.toFixed(1)}` : diff.toFixed(1),
+                            esDescarte,
+                            label: `F${idx + 1}`
+                        };
+                    });
+                });
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 7 (ESTIMACIÓN DE DISTANCIAS)
+                // -------------------------------------------------------------
+                const m7 = ref({
+                    modo: 'arco',
+                    doCm: 70,
+                    hoCm: 1,
+                    hBlancoCm: 60,
+                    aumentos: 10,
+                    tamanoRealM: 0.8,
+                    fraccionCampo: 0.5,
+                    distConocida: 20
+                });
+
+                const m7AnchuraCubiertaArco = computed(() => {
+                    const d = m7.value.distConocida || 0;
+                    const doVal = m7.value.doCm || 70;
+                    const hoVal = m7.value.hoCm || 1;
+                    if (doVal <= 0 || d <= 0) return '0.0';
+                    // h(m) = (ho/do)*d => en cm = (ho/do)*d*100
+                    return ((hoVal / doVal) * d * 100).toFixed(1);
+                });
+
+                const m7CampoPrismaticos = computed(() => {
+                    const d = m7.value.distConocida || 0;
+                    const aum = m7.value.aumentos || 10;
+                    if (aum <= 0 || d <= 0) return '0.00';
+                    return (d / aum).toFixed(2);
+                });
+
+                const m7DistanciaArco = computed(() => {
+                    const doVal = m7.value.doCm || 70;
+                    const hoVal = m7.value.hoCm || 1;
+                    const hVal = (m7.value.hBlancoCm || 60) / 100;
+                    if (hoVal <= 0) return '0.00';
+                    // d = (do / ho) * h
+                    const d = (doVal / hoVal) * hVal;
+                    return d.toFixed(1);
+                });
+
+                const m7DistanciaPrismaticos = computed(() => {
+                    const aumentos = m7.value.aumentos || 10;
+                    const tamano = m7.value.tamanoRealM || 0.8;
+                    const frac = m7.value.fraccionCampo || 0.5;
+                    if (frac <= 0) return '0.00';
+                    const diametroVisible = tamano / frac;
+                    const d = aumentos * diametroVisible;
+                    return d.toFixed(1);
+                });
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 8 (NIVEL DE TIRO I AL VI)
+                // -------------------------------------------------------------
+                const m8 = ref({
+                    zonas: {
+                        m: 0,
+                        z1: 1,
+                        z2: 2,
+                        z3: 7,
+                        z4: 12,
+                        z5: 10,
+                        z6: 4
+                    }
+                });
+
+                const m8TotalFlechas = computed(() => {
+                    const z = m8.value.zonas;
+                    return (z.m || 0) + (z.z1 || 0) + (z.z2 || 0) + (z.z3 || 0) + (z.z4 || 0) + (z.z5 || 0) + (z.z6 || 0);
+                });
+
+                const m8TotalPuntos = computed(() => {
+                    const z = m8.value.zonas;
+                    return (z.z1 || 0)*1 + (z.z2 || 0)*2 + (z.z3 || 0)*3 + (z.z4 || 0)*4 + (z.z5 || 0)*5 + (z.z6 || 0)*6;
+                });
+
+                const m8NivelDiagnostico = computed(() => {
+                    const z = m8.value.zonas;
+                    const m = z.m || 0;
+                    const bajos = (z.z1 || 0) + (z.z2 || 0);
+                    const medios = (z.z3 || 0) + (z.z4 || 0);
+                    const amarillos = (z.z5 || 0) + (z.z6 || 0);
+
+                    if (m >= 8 || (z.z1 > z.z3 && z.z1 > amarillos)) {
+                        return {
+                            nivel: 'Nivel I (Principiante / Azar)',
+                            descripcion: 'Tiro aleatorio gobernado por el área de la diana. La mayoría de flechas caen en zonas periféricas o fallos.'
+                        };
+                    } else if (m >= 3) {
+                        return {
+                            nivel: 'Nivel II / III (Repulsión del Amarillo)',
+                            descripcion: 'Se reduce el número de fallos, pero se aprecian pocos amarillos: las flechas se concentran en el 3 y 4 por falta de automatización.'
+                        };
+                    } else if (m === 0 && amarillos <= medios) {
+                        return {
+                            nivel: 'Nivel IV (Transición Consistente)',
+                            descripcion: 'Ya no hay fallos en la diana. La mayoría de tiros agrupan sólidamente en el 4 y 5.'
+                        };
+                    } else if (m === 0 && amarillos > medios && (z.z6 < z.z5)) {
+                        return {
+                            nivel: 'Nivel V (Avanzado)',
+                            descripcion: 'Gran consistencia técnica. Los amarillos superan a las zonas medias con clara tendencia al centro.'
+                        };
+                    } else {
+                        return {
+                            nivel: 'Nivel VI (Alta Competición)',
+                            descripcion: 'Nivel óptimo. Máxima agrupación en el centro absoluto (5 y 6) con errores mínimos o nulos.'
+                        };
+                    }
+                });
+
+                // SVG Módulo 8: Histograma y Curva de Puntuación
+                const m8SvgHistograma = computed(() => {
+                    const z = m8.value.zonas;
+                    const counts = [z.m || 0, z.z1 || 0, z.z2 || 0, z.z3 || 0, z.z4 || 0, z.z5 || 0, z.z6 || 0];
+                    const labels = ['M', '1', '2', '3', '4', '5', '6'];
+                    const maxVal = Math.max(1, ...counts);
+
+                    const barras = counts.map((c, i) => {
+                        const x = 32 + i * 48;
+                        const h = (c / maxVal) * 55;
+                        const y = 85 - h;
+                        return { x, y, h, count: c, label: labels[i] };
+                    });
+
+                    let path = '';
+                    barras.forEach((b, i) => {
+                        path += (i === 0 ? `M ${b.x + 15} ${b.y}` : ` L ${b.x + 15} ${b.y}`);
+                    });
+
+                    return { barras, path };
+                });
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 9 (DIÁMETRO DE FLECHA)
+                // -------------------------------------------------------------
+                const m9 = ref({
+                    diametroFinaMm: 5.5,
+                    diametroGruesaMm: 9.13,
+                    diecesMedios: 12
+                });
+
+                const m9AumentoAreaDiez = computed(() => {
+                    // Para el 10 (radio centro = 4cm = 40mm)
+                    // Radio efectivo flecha = R + r
+                    const rFina = (m9.value.diametroFinaMm || 5.5) / 2;
+                    const rGruesa = (m9.value.diametroGruesaMm || 9.13) / 2;
+                    const rCentro = 40; // 4cm radio del 10
+
+                    const areaFina = Math.PI * Math.pow(rCentro + rFina, 2);
+                    const areaGruesa = Math.PI * Math.pow(rCentro + rGruesa, 2);
+                    const aumento = ((areaGruesa - areaFina) / areaFina) * 100;
+                    return aumento.toFixed(2);
+                });
+
+                const m9PuntosExtra30 = computed(() => {
+                    const dieces = m9.value.diecesMedios || 12;
+                    const aumentoPorcentaje = parseFloat(m9AumentoAreaDiez.value) || 0;
+                    // Estimación probabilística de Damià
+                    const ganancia = (dieces * (aumentoPorcentaje / 100)) * 0.7;
+                    return Math.min(3, Math.max(0.2, ganancia)).toFixed(2);
+                });
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 10 (SPINE DINÁMICO - TEMA 69)
+                // -------------------------------------------------------------
+                const m10 = ref({
+                    apertura: 28,
+                    potencia: 30,
+                    se: 700,
+                    l: 34,
+                    gpi: 7.1,
+                    ppunta: 70
+                });
+
+                const m10Lc = computed(() => (m10.value.apertura || 28) - 0.75);
+
+                const m10SdRecomendado = computed(() => {
+                    const den = (m10.value.potencia || 30) + (4 * m10Lc.value) - 94;
+                    if (den <= 0) return 0;
+                    return (53465 / den) - 313;
+                });
+
+                const m10SdFlecha = computed(() => {
+                    if (m10Lc.value <= 0 || m10.value.gpi <= 0) return 0;
+                    const p1 = (m10.value.se || 0) * ((m10.value.l || 0) / m10Lc.value);
+                    const num = ((m10.value.l || 0) * m10.value.gpi) + (2 * (m10.value.ppunta || 0));
+                    const den = (m10Lc.value + 22) * m10.value.gpi;
+                    return p1 * (num / den);
+                });
+
+                const m10Diff = computed(() => m10SdFlecha.value - m10SdRecomendado.value);
+
+                const m10Estado = computed(() => {
+                    if (Math.abs(m10Diff.value) < 25) {
+                        return { texto: 'CORRECTA', color: 'text-emerald-400', dotBg: 'bg-emerald-400' };
+                    }
+                    if (m10Diff.value > 0) {
+                        return {
+                            texto: 'FLEXIBLE',
+                            color: Math.abs(m10Diff.value) < 60 ? 'text-amber-300' : 'text-rose-400',
+                            dotBg: Math.abs(m10Diff.value) < 60 ? 'bg-amber-400' : 'bg-rose-500'
+                        };
+                    }
+                    return {
+                        texto: 'RÍGIDA',
+                        color: Math.abs(m10Diff.value) < 60 ? 'text-amber-300' : 'text-rose-400',
+                        dotBg: Math.abs(m10Diff.value) < 60 ? 'bg-amber-400' : 'bg-rose-500'
+                    };
+                });
+
+                const m10VisualOffset = computed(() => {
+                    const val = (m10Diff.value / 200) * 50;
+                    return Math.max(-45, Math.min(45, val));
+                });
+
+                const m10PuntaIdeal = computed(() => {
+                    const se = m10.value.se, l = m10.value.l, lc = m10Lc.value, gpi = m10.value.gpi, sd = m10SdRecomendado.value;
+                    if (se <= 0 || l <= 0 || lc <= 0 || gpi <= 0 || sd <= 0) return 0;
+                    const term = (sd * lc * (lc + 22) * gpi) / (se * l);
+                    return (term - (l * gpi)) / 2;
+                });
+
+                const m10LongitudIdeal = computed(() => {
+                    const se = m10.value.se, lc = m10Lc.value, gpi = m10.value.gpi, sd = m10SdRecomendado.value, ppunta = m10.value.ppunta;
+                    if (se <= 0 || lc <= 0 || gpi <= 0 || sd <= 0) return 0;
+                    const a = gpi;
+                    const b = 2 * ppunta;
+                    const c = -(sd * lc * (lc + 22) * gpi) / se;
+                    const disc = (b * b) - (4 * a * c);
+                    if (disc < 0) return 0;
+                    return (-b + Math.sqrt(disc)) / (2 * a);
+                });
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 11 (FOC Y PESO DE PUNTA - TEMA 12)
+                // -------------------------------------------------------------
+                const m11 = ref({
+                    modo: 'foc',
+                    tubo: 230,
+                    plumas: 9,
+                    culatin: 20,
+                    punta: 100,
+                    focDeseado: 10
+                });
+
+                const m11PesoTotal = computed(() => {
+                    return (m11.value.tubo || 0) + (m11.value.plumas || 0) + (m11.value.culatin || 0) + (m11.value.punta || 0);
+                });
+
+                const m11FocCalculado = computed(() => {
+                    const total = m11PesoTotal.value;
+                    if (total <= 0) return '0.00';
+                    const foc = (((m11.value.punta || 0) - (m11.value.plumas || 0) - (m11.value.culatin || 0)) / total) * 50;
+                    return foc.toFixed(2);
+                });
+
+                const m11PuntaRequerida = computed(() => {
+                    const foc = m11.value.focDeseado || 0;
+                    if (foc >= 50) return 'Error (>50%)';
+                    const num = ((m11.value.tubo || 0) * foc) + (((m11.value.plumas || 0) + (m11.value.culatin || 0)) * (foc + 50));
+                    const den = 50 - foc;
+                    if (den === 0) return '0.00 gn';
+                    return (num / den).toFixed(2) + ' gn';
+                });
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 12 (POTENCIA REAL Y PALAS - TEMA 10)
+                // -------------------------------------------------------------
+                const m12 = ref({
+                    modo: 'real',
+                    pNominal: 30,
+                    pDeseada: 35,
+                    cNominal: 25,
+                    cActual: 17,
+                    apertura: 29
+                });
+
+                const m12DiffCuerpo = computed(() => (m12.value.cNominal || 0) - (m12.value.cActual || 0));
+                const m12DiffApertura = computed(() => {
+                    const ap = m12.value.apertura || 28;
+                    if (ap < 28) return (ap - 28) * 2.5;
+                    if (ap > 28) return (ap - 28) * 3;
+                    return 0;
+                });
+
+                const m12PotenciaReal = computed(() => {
+                    return ((m12.value.pNominal || 0) + m12DiffCuerpo.value + m12DiffApertura.value).toFixed(2);
+                });
+
+                const m12PotenciaNominal = computed(() => {
+                    return ((m12.value.pDeseada || 0) - m12DiffCuerpo.value - m12DiffApertura.value).toFixed(2);
+                });
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 13 (CONVERSOR MEDIDAS - ANEXO 4)
+                // -------------------------------------------------------------
+                const m13 = ref({
+                    pulgadas: 28,
+                    cm: 71.12,
+                    grains: 350,
+                    gramos: 22.68
+                });
+
+                const m13UpdateIn = (val) => {
+                    const v = parseFloat(val);
+                    m13.value.pulgadas = isNaN(v) ? '' : v;
+                    m13.value.cm = isNaN(v) ? '' : Number((v * 2.54).toFixed(2));
+                };
+
+                const m13UpdateCm = (val) => {
+                    const v = parseFloat(val);
+                    m13.value.cm = isNaN(v) ? '' : v;
+                    m13.value.pulgadas = isNaN(v) ? '' : Number((v / 2.54).toFixed(3));
+                };
+
+                const m13UpdateGn = (val) => {
+                    const v = parseFloat(val);
+                    m13.value.grains = isNaN(v) ? '' : v;
+                    m13.value.gramos = isNaN(v) ? '' : Number((v / 15.432358).toFixed(2));
+                };
+
+                const m13UpdateGr = (val) => {
+                    const v = parseFloat(val);
+                    m13.value.gramos = isNaN(v) ? '' : v;
+                    m13.value.grains = isNaN(v) ? '' : Number((v * 15.432358).toFixed(1));
+                };
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 14 (CAMPO DE TIRO VIRTUAL - TEMA 33)
+                // -------------------------------------------------------------
+                const m14 = ref({
+                    modo: 'distancia',
+                    distReal: 30,
+                    dianaRealCm: 80,
+                    dianaDispCm: 40,
+                    distDisp: 15,
+                    alturaOjoM: 1.60,
+                    alturaBlancoM: 1.30
+                });
+
+                const m14DistanciaEntreno = computed(() => {
+                    const D = m14.value.distReal || 0;
+                    const D2 = m14.value.dianaRealCm || 0;
+                    const D1 = m14.value.dianaDispCm || 0;
+                    if (D <= 0 || D2 <= 0 || D1 <= 0) return '0.00';
+                    return (D * (D1 / D2)).toFixed(2);
+                });
+
+                const m14DianaEquivalente = computed(() => {
+                    const D = m14.value.distReal || 0;
+                    const D2 = m14.value.dianaRealCm || 0;
+                    const d = m14.value.distDisp || 0;
+                    if (D <= 0 || D2 <= 0 || d <= 0) return '0.00';
+                    return (D2 * (d / D)).toFixed(2);
+                });
+
+                const m14AlturaSpot = computed(() => {
+                    const D = m14.value.distReal || 0;
+                    const d = m14.value.modo === 'distancia'
+                        ? (parseFloat(m14DistanciaEntreno.value) || 0)
+                        : (m14.value.distDisp || 0);
+                    const AO = m14.value.alturaOjoM || 1.60;
+                    const AB = m14.value.alturaBlancoM || 1.30;
+                    if (D <= 0) return AB.toFixed(2);
+                    const AS = AB + ((D - d) / D) * (AO - AB);
+                    return AS.toFixed(2);
+                });
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 15 (CURVA DE POTENCIA - TEMA 50)
+                // -------------------------------------------------------------
+                const m15Presets = {
+                    recurvo: [
+                        { x: 10.75, f: 0 }, { x: 12, f: 5.5 }, { x: 14, f: 10.8 }, { x: 16, f: 15.3 },
+                        { x: 18, f: 18.4 }, { x: 20, f: 21.5 }, { x: 22, f: 24.5 }, { x: 24, f: 27.1 },
+                        { x: 26, f: 30.0 }, { x: 28, f: 33.1 }, { x: 30, f: 36.7 }
+                    ],
+                    longbow: [
+                        { x: 9.0, f: 0 }, { x: 11, f: 4.1 }, { x: 13, f: 7.2 }, { x: 15, f: 9.8 },
+                        { x: 17, f: 12.0 }, { x: 19, f: 14.3 }, { x: 21, f: 16.5 }, { x: 23, f: 18.8 },
+                        { x: 25, f: 21.0 }, { x: 27, f: 24.5 }, { x: 28, f: 26.5 }
+                    ],
+                    compuesto: [
+                        { x: 8.25, f: 0 }, { x: 10, f: 20.7 }, { x: 12, f: 44.1 }, { x: 14, f: 50.7 },
+                        { x: 16, f: 50.9 }, { x: 18, f: 50.3 }, { x: 20, f: 50.2 }, { x: 22, f: 49.5 },
+                        { x: 24, f: 48.5 }, { x: 26, f: 46.0 }, { x: 27, f: 34.0 }, { x: 28, f: 10.9 }
+                    ]
+                };
+
+                const m15 = ref({
+                    puntos: m15Presets.recurvo.map(p => ({ ...p }))
+                });
+
+                const m15CargarPreset = (tipo) => {
+                    m15.value.puntos = m15Presets[tipo].map(p => ({ ...p }));
+                };
+
+                const m15AgregarPunto = () => {
+                    const pts = m15.value.puntos;
+                    const last = pts[pts.length - 1] || { x: 28, f: 30 };
+                    pts.push({ x: Number((last.x + 1).toFixed(2)), f: Number((last.f + 2).toFixed(1)) });
+                };
+
+                const m15Ordenados = computed(() => {
+                    return [...m15.value.puntos]
+                        .filter(p => typeof p.x === 'number' && typeof p.f === 'number' && !isNaN(p.x) && !isNaN(p.f))
+                        .sort((a, b) => a.x - b.x);
+                });
+
+                const m15EaReal = computed(() => {
+                    const pts = m15Ordenados.value;
+                    if (pts.length < 2) return '0.00';
+                    let sum = 0;
+                    for (let i = 0; i < pts.length - 1; i++) {
+                        sum += 0.5 * (pts[i + 1].x - pts[i].x) * (pts[i].f + pts[i + 1].f);
+                    }
+                    return (sum * 0.112908).toFixed(2);
+                });
+
+                const m15EaLineal = computed(() => {
+                    const pts = m15Ordenados.value;
+                    if (pts.length < 2) return '0.00';
+                    const xSpan = pts[pts.length - 1].x - pts[0].x;
+                    const fEnd = pts[pts.length - 1].f;
+                    return (0.5 * fEnd * xSpan * 0.112908).toFixed(2);
+                });
+
+                const m15DiferenciaPct = computed(() => {
+                    const real = parseFloat(m15EaReal.value) || 0;
+                    const lin = parseFloat(m15EaLineal.value) || 0;
+                    if (lin <= 0) return '0.0';
+                    return (((real - lin) / lin) * 100).toFixed(1);
+                });
+
+                const m15Svg = computed(() => {
+                    const pts = m15Ordenados.value;
+                    if (pts.length < 2) return { line: '', area: '', xMin: 35, xMax: 365, yBase: 95, yEnd: 15, labelMin: '0', labelMax: '30', labelFMax: '40' };
+                    const xMinVal = pts[0].x;
+                    const xMaxVal = Math.max(xMinVal + 1, pts[pts.length - 1].x);
+                    const fMaxVal = Math.max(10, ...pts.map(p => p.f));
+
+                    const mapX = (x) => 35 + ((x - xMinVal) / (xMaxVal - xMinVal)) * 330;
+                    const mapY = (f) => 95 - (f / fMaxVal) * 78;
+
+                    let line = '';
+                    pts.forEach((p, idx) => {
+                        line += (idx === 0 ? `M ${mapX(p.x).toFixed(1)} ${mapY(p.f).toFixed(1)}` : ` L ${mapX(p.x).toFixed(1)} ${mapY(p.f).toFixed(1)}`);
+                    });
+                    const area = `${line} L ${mapX(pts[pts.length - 1].x).toFixed(1)} 95 L ${mapX(pts[0].x).toFixed(1)} 95 Z`;
+                    return {
+                        line,
+                        area,
+                        xMin: 35,
+                        xMax: 365,
+                        yBase: mapY(pts[0].f).toFixed(1),
+                        yEnd: mapY(pts[pts.length - 1].f).toFixed(1),
+                        labelMin: xMinVal.toFixed(1),
+                        labelMax: xMaxVal.toFixed(1),
+                        labelFMax: fMaxVal.toFixed(0)
+                    };
+                });
+
+                // -------------------------------------------------------------
+                // DATOS Y CÁLCULOS: MÓDULO 16 (POTENCIA POR CURVA K - TEMA 52)
+                // -------------------------------------------------------------
+                const m16 = ref({
+                    modo: 'directo',
+                    tipo: 'longbow',
+                    apertura: 26,
+                    pNominal: 40,
+                    pDeseada: 34
+                });
+
+                const m16FactorK = computed(() => {
+                    const a = m16.value.apertura || 28;
+                    if (m16.value.tipo === 'longbow') {
+                        if (a <= 23.5) return 1.1;
+                        if (a <= 25.5) return 1.3;
+                        if (a <= 27.5) return 1.5;
+                        return 1.7;
+                    } else {
+                        if (a <= 25.5) return 0.92;
+                        if (a <= 27.5) return 1.0;
+                        return 1.2;
+                    }
+                });
+
+                const m16Variacion = computed(() => {
+                    const p = m16.value.pNominal || 0;
+                    const a = m16.value.apertura || 28;
+                    const k = m16FactorK.value;
+                    return ((p / 20) * (a - 28) * k).toFixed(2);
+                });
+
+                const m16PotenciaEsperada = computed(() => {
+                    return ((m16.value.pNominal || 0) + parseFloat(m16Variacion.value)).toFixed(2);
+                });
+
+                const m16PotenciaNominalInversa = computed(() => {
+                    const pd = m16.value.pDeseada || 0;
+                    const a = m16.value.apertura || 28;
+                    const k = m16FactorK.value;
+                    const factor = 1 + ((a - 28) * k) / 20;
+                    if (factor <= 0) return '0.00';
+                    return (pd / factor).toFixed(2);
+                });
+
+                return {
+                    modules,
+                    envSource,
+                    filtro,
+                    mostrarConfigEnv,
+                    activeModulesCount,
+                    visiblePorFiltro,
+                    activarTodos,
+                    // Módulo 1
+                    m1, m1VelocidadMs, m1VelocidadFps, m1VelocidadKmh, m1CaidaInversaCm, m1SvgCurva, m1SvgPuntoMedido,
+                    // Módulo 2
+                    m2, m2DistanciaHorizontal, m2TiempoVuelo, m2CaidaCm, m2SvgTrayectoria,
+                    // Módulo 3
+                    m3, m3GammaGrados, m3AlfaGrados, m3CalcularGap, m3GapCalculado, m3ZeroDistance, m3SvgCurvaGap, m3SvgPuntoActual,
+                    // Módulo 4
+                    m4, m4MinimoATA, m4EnergiaAcumulada, m4VelocidadCalculada, m4EnergiaCinetica, m4Momentum, m4EficienciaReal, m4RendimientoReal, m4PesoEquivalenteRasante,
+                    // Módulo 5
+                    m5, m5PuntosOlimpica, m5PuntosCampoInverso, m5PuntosExtrapolados,
+                    // Módulo 6
+                    m6, m6Media, m6Descartadas, m6SvgBarras,
+                    // Módulo 7
+                    m7, m7DistanciaArco, m7DistanciaPrismaticos, m7AnchuraCubiertaArco, m7CampoPrismaticos,
+                    // Módulo 8
+                    m8, m8TotalFlechas, m8TotalPuntos, m8NivelDiagnostico, m8SvgHistograma,
+                    // Módulo 9
+                    m9, m9AumentoAreaDiez, m9PuntosExtra30,
+                    // Módulo 10
+                    m10, m10Lc, m10SdRecomendado, m10SdFlecha, m10Estado, m10VisualOffset, m10PuntaIdeal, m10LongitudIdeal,
+                    // Módulo 11
+                    m11, m11PesoTotal, m11FocCalculado, m11PuntaRequerida,
+                    // Módulo 12
+                    m12, m12PotenciaReal, m12PotenciaNominal,
+                    // Módulo 13
+                    m13, m13UpdateIn, m13UpdateCm, m13UpdateGn, m13UpdateGr,
+                    // Módulo 14
+                    m14, m14DistanciaEntreno, m14DianaEquivalente, m14AlturaSpot,
+                    // Módulo 15
+                    m15, m15CargarPreset, m15AgregarPunto, m15EaReal, m15EaLineal, m15DiferenciaPct, m15Svg,
+                    // Módulo 16
+                    m16, m16FactorK, m16Variacion, m16PotenciaEsperada, m16PotenciaNominalInversa
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
