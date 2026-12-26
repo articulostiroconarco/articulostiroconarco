@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { unstable_cache, revalidatePath, revalidateTag } from 'next/cache';
 import { createPublicSupabaseClient, createServerSupabaseClient } from '@/lib/supabase/server';
-import { getAllCategoriesFromDb } from '@/repositories/category-repository';
+import { FALLBACK_CATEGORIES, getAllCategoriesFromDb } from '@/repositories/category-repository';
 import type { ArticleEntity, CategoryGroup, RawArticle, RawCategory } from '@/types/domain';
 
 function toRoman(num: number): string {
@@ -62,9 +62,15 @@ export function getDriveDownloadUrl(driveUrl: string | null | undefined): string
   return url;
 }
 
-export async function getAllRawArticlesFromDb(): Promise<RawArticle[]> {
+export async function getAllRawArticlesFromDb(options?: {
+  throwOnError?: boolean;
+}): Promise<RawArticle[]> {
+  const throwOnError = Boolean(options?.throwOnError);
   const supabase = createPublicSupabaseClient();
   if (!supabase) {
+    if (throwOnError) {
+      throw new Error('Cliente público de Supabase no configurado para articulos.');
+    }
     return [];
   }
 
@@ -75,6 +81,11 @@ export async function getAllRawArticlesFromDb(): Promise<RawArticle[]> {
     .order('created_at', { ascending: false });
 
   if (error || !data) {
+    if (throwOnError) {
+      throw new Error(
+        `Error consultando articulos en Supabase: ${error?.message || 'respuesta vacía'}`
+      );
+    }
     return [];
   }
 
@@ -202,18 +213,29 @@ function hydrateCatalog(rawCategories: RawCategory[], rawArticles: RawArticle[])
 
 /**
  * Catálogo cacheado en servidor Vercel (ISR / Data Cache) con revalidación por etiqueta 'catalog'.
+ * Si ocurre un fallo puntual de conexión con Supabase, lanza error dentro de unstable_cache para
+ * impedir que Next.js cachee una lista vacía y así conservar cualquier copia válida previa.
  */
-export const getCachedCatalog = unstable_cache(
+const loadCatalogCached = unstable_cache(
   async () => {
     const [rawCategories, rawArticles] = await Promise.all([
-      getAllCategoriesFromDb(),
-      getAllRawArticlesFromDb(),
+      getAllCategoriesFromDb({ throwOnError: true }),
+      getAllRawArticlesFromDb({ throwOnError: true }),
     ]);
     return hydrateCatalog(rawCategories, rawArticles);
   },
   ['damia-catalog-v2'],
   { tags: ['catalog'], revalidate: 120 }
 );
+
+export async function getCachedCatalog() {
+  try {
+    return await loadCatalogCached();
+  } catch (err) {
+    console.error('[catalog] Fallo puntual cargando catálogo desde Supabase (no cacheado):', err);
+    return hydrateCatalog(FALLBACK_CATEGORIES, []);
+  }
+}
 
 export async function getFeaturedArticle(): Promise<ArticleEntity | null> {
   const { uniqueArticles } = await getCachedCatalog();

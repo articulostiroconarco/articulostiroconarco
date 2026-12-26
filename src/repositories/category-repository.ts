@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { createPublicSupabaseClient, createServerSupabaseClient } from '@/lib/supabase/server';
 import type { RawCategory } from '@/types/domain';
 
-const FALLBACK_CATEGORIES: RawCategory[] = [
+export const FALLBACK_CATEGORIES: RawCategory[] = [
   {
     id: 'cat-1',
     slug: 'tecnica-postura',
@@ -50,9 +50,15 @@ const FALLBACK_CATEGORIES: RawCategory[] = [
   },
 ];
 
-export async function getAllCategoriesFromDb(): Promise<RawCategory[]> {
+export async function getAllCategoriesFromDb(options?: {
+  throwOnError?: boolean;
+}): Promise<RawCategory[]> {
+  const throwOnError = Boolean(options?.throwOnError);
   const supabase = createPublicSupabaseClient();
   if (!supabase) {
+    if (throwOnError) {
+      throw new Error('Cliente público de Supabase no configurado para categorias.');
+    }
     return FALLBACK_CATEGORIES;
   }
 
@@ -61,7 +67,16 @@ export async function getAllCategoriesFromDb(): Promise<RawCategory[]> {
     .select('*')
     .order('orden', { ascending: true });
 
-  if (error || !data || data.length === 0) {
+  if (error || !data) {
+    if (throwOnError) {
+      throw new Error(
+        `Error consultando categorias en Supabase: ${error?.message || 'respuesta vacía'}`
+      );
+    }
+    return FALLBACK_CATEGORIES;
+  }
+
+  if (data.length === 0) {
     return FALLBACK_CATEGORIES;
   }
 

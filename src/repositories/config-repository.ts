@@ -1,11 +1,11 @@
 import { unstable_cache, revalidatePath, revalidateTag } from 'next/cache';
 import { createPublicSupabaseClient, createServerSupabaseClient } from '@/lib/supabase/server';
 
-export const getCachedSiteConfigMap = unstable_cache(
+const loadSiteConfigMapCached = unstable_cache(
   async (): Promise<Record<string, string>> => {
     const supabase = createPublicSupabaseClient();
     if (!supabase) {
-      return {};
+      throw new Error('Cliente público de Supabase no configurado para configuracion_web.');
     }
 
     const { data, error } = await supabase
@@ -13,7 +13,9 @@ export const getCachedSiteConfigMap = unstable_cache(
       .select('clave, valor');
 
     if (error || !data) {
-      return {};
+      throw new Error(
+        `Error consultando configuracion_web en Supabase: ${error?.message || 'respuesta vacía'}`
+      );
     }
 
     const map: Record<string, string> = {};
@@ -27,6 +29,15 @@ export const getCachedSiteConfigMap = unstable_cache(
   ['damia-site-config-v1'],
   { tags: ['site-config'], revalidate: 300 }
 );
+
+export async function getCachedSiteConfigMap(): Promise<Record<string, string>> {
+  try {
+    return await loadSiteConfigMapCached();
+  } catch (err) {
+    console.error('[config] Fallo puntual cargando configuración desde Supabase (no cacheado):', err);
+    return {};
+  }
+}
 
 export async function getConfigValue(key: string, defaultValue = ''): Promise<string> {
   const map = await getCachedSiteConfigMap();
